@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use HeatShift Guard in research or evaluation, please cite it as below."
+title: "HeatShift Guard: cheap-input WBGT estimation with conformal safety bounds and a work/rest shift optimizer"
+type: software
+authors:
+  - family-names: "Al-Mahmodi"
+    given-names: "Sharif"
+version: "0.1.0"
+date-released: "2026-12-20"
+license: MIT
+repository-code: "https://github.com/sharifalmahmodi/heatshift-guard"
+abstract: "Offline occupational heat-stress screening tool. Estimates WBGT from temperature, humidity, hour, date and latitude (wind optional), plans shifts against a split-conformal upper bound under ACGIH screening and jurisdiction stop rules, and emits English + Arabic RTL supervisor sheets. Screening estimate only; not a WBGT instrument and not a compliance claim."
+keywords: [wbgt, heat-stress, occupational-health, conformal-prediction, shift-planning, arabic]

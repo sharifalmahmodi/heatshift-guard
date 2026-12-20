@@ -1,0 +1,24 @@
+name: HeatShift Guard audit
+description: Fail CI when a planned shift contains stop-work heat hours.
+inputs:
+  csv:
+    description: Hourly CSV with time,temp_c,rh_pct[,wind_ms]
+    required: true
+  lat:
+    description: Site latitude
+    required: true
+  jurisdiction:
+    description: generic | qatar | uae | saudi
+    default: generic
+  workload:
+    description: light | moderate | heavy | very_heavy
+    default: moderate
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        pip install "${{ github.action_path }}"
+        heatshift audit "${{ inputs.csv }}" --lat "${{ inputs.lat }}" \
+          --jurisdiction "${{ inputs.jurisdiction }}" --workload "${{ inputs.workload }}" \
+          --html heatshift-plan.html --json heatshift-plan.json

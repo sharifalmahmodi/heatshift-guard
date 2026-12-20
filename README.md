@@ -1,0 +1,132 @@
+# HeatShift Guard
+
+[![CI](https://github.com/sharifalmahmodi/heatshift-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/sharifalmahmodi/heatshift-guard/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Plan the shift around the heat you can measure cheaply — not around a fixed clock.**
+
+2.4 billion workers are exposed to excessive heat (ILO, 2024); in the Arab
+states it is 83.6% of the workforce. Gulf midday bans are fixed-clock rules:
+they stop safe work on mild mornings and miss dangerous humid evenings.
+WBGT instruments exist, but informal, agricultural, and subcontracted crews
+rarely have one. HeatShift Guard closes that gap offline:
+
+1. **Estimates WBGT** from temperature, humidity, hour, date, and latitude
+   (wind optional) — inputs a $20 sensor or a weather printout already gives.
+2. **Plans against a conformal upper bound**, not the mean, with measured
+   coverage on held-out cities and years.
+3. **Optimizes the shift** — span, split shifts, work/rest allocation —
+   under ACGIH screening criteria, clothing adjustments, acclimatization
+   ramps, and jurisdiction stop rules (Qatar, UAE, Saudi, generic).
+4. **Emits a supervisor sheet** in English + Arabic RTL that can be posted
+   on site, plus an audit JSON with the input SHA-256.
+
+> **Screening estimate only.** WBGT here is estimated, not measured with a
+> WBGT instrument. The reference used for training/evaluation is a physics
+> estimate (Stull wet-bulb + Dimiceli–Piltz globe) from ERA5-based
+> Open-Meteo variables — disclosed in every report. Follow your site
+> heat-stress programme and local law; stop work for any worker with
+> symptoms regardless of this plan.
+
+## Measured results (held-out, real data)
+
+Trained on hourly Open-Meteo archive data (ERA5-based, CC BY 4.0),
+2019–2025, 16 hot-climate cities; 347,014 train / 70,866 conformal /
+70,798 time-test (2025) / 151,690 held-out-city rows
+(Aden, Baghdad, Dhaka, Seville never trained on). Full numbers:
+[`docs/evaluation.json`](docs/evaluation.json).
+
+| Variant (held-out cities) | MAE | RMSE | Danger-zone MAE (ref ≥ 28 °C) | Upper-90 coverage |
+|---|---|---|---|---|
+| Cheap (T/RH/time/lat) | **0.69 °C** | 0.96 | 0.88 | 86.7% (74.9% in danger zone) |
+| Cheap + wind | **0.26 °C** | 0.49 | 0.23 | 83.5% (84.8% in danger zone) |
+| Simplified WBGT (Australian BOM formula) | 3.47 °C | 3.73 | 3.22 | — (bias +3.4 °C) |
+| Shade assumption (globe = air) | 1.46 °C | 1.97 | 2.37 | — (bias −1.46 °C, unsafe direction) |
+
+Leave-one-city-out (cheap variant): mean MAE **0.585 °C**, worst city
+0.95 °C (Bangkok). Honest limit: nominal 90% upper-bound coverage is not
+fully achieved on unseen cities (86.7% / 83.5%); that shortfall is printed
+in the evaluation, not hidden, and is why screening criteria — not the
+bound alone — gate the plan.
+
+**Policy backtest** (held-out cities, Jun–Sep 2024–2025, 960 days,
+moderate workload, Qatar rules): the optimizer's plan averaged
+**19.7 violation-minutes/day** (24.8% of days with any violation) at
+342 work-minutes, versus a fixed 06:00–14:00 shift at
+**284.3 violation-minutes/day** (100% of days) and a fixed midday-ban
+split at **144.6** (85.7%). Safety is bought with fewer planned minutes —
+that trade-off is stated, not spun.
+
+## Screenshots (rendered from actual CLI output)
+
+![Safe shift plan for a Doha July day under Qatar rules](docs/screenshots/01-plan-overview.png)
+![Held-out-city measured metrics vs baselines](docs/screenshots/02-measured-metrics.png)
+![Policy backtest vs fixed-clock bans](docs/screenshots/03-policy-backtest.png)
+
+## Quick start
+
+Zero runtime dependencies. Python ≥ 3.9.
+
+```bash
+pip install .
+heatshift estimate --temp 42 --rh 38 --hour 13 --lat 25.28 --date 2025-07-15
+heatshift plan examples/doha-july-day.csv --lat 25.28 --jurisdiction qatar \
+  --site "Doha site" --html plan.html --json plan.json
+heatshift audit examples/aden-july-day.csv --lat 12.79 --jurisdiction generic
+heatshift model-info
+```
+
+Input CSV: hourly rows `time,temp_c,rh_pct[,wind_ms]`. Missing hours are
+treated as no-work. Out-of-envelope inputs are flagged, never silently
+extrapolated.
+
+## How it works
+
+- **Physics** (`physics.py`): Stull (2011) wet-bulb, solar geometry from
+  latitude/date/hour, Dimiceli–Piltz globe energy balance → reference WBGT.
+- **Model** (`features.py`, `model.py`): compact regression on cheap inputs
+  with split-conformal upper bounds; coefficients + quantiles ship in
+  `data/model.json` with provenance. Retrain: `scripts/fetch_data.py`,
+  `scripts/train.py` (numpy only, training-time).
+- **Policy** (`policy.py`): ACGIH screening allocations by workload and
+  acclimatization, clothing adjustment values (never summed across layers),
+  hydration caps, jurisdiction packs as data with "verify current notice"
+  labels.
+- **Optimizer** (`optimizer.py`): searches shift spans (including split
+  shifts) maximizing productive minutes subject to hard constraints —
+  rest, hydration, acclimatization, and stop rules are never traded away.
+- **Report** (`report.py`): English + Arabic RTL supervisor sheet and
+  audit JSON (input hash, bound used, per-hour reasons).
+
+Architecture and trade-offs: [`docs/architecture.md`](docs/architecture.md) ·
+Decisions: [`docs/adr/`](docs/adr/) · CLI reference:
+[`docs/cli-reference.md`](docs/cli-reference.md) · Prior art & market:
+[`docs/prior-art-and-market.md`](docs/prior-art-and-market.md) ·
+Operations & safety case:
+[`docs/operations-and-safety.md`](docs/operations-and-safety.md) ·
+FAQ & objections: [`docs/faq.md`](docs/faq.md) · Benchmarks & rerunning them: [`docs/benchmarks.md`](docs/benchmarks.md) · Support: [`SUPPORT.md`](SUPPORT.md)
+
+## Who this is for
+
+HSE managers in construction, logistics, agriculture, and facilities in hot
+regions; labour-inspection and insurer risk teams; NGOs running
+cash-for-work in hot climates. The safety math is free and open-source —
+charging for the stop rule would be wrong. A hosted multi-site tier
+(alerts, audit retention, jurisdiction-pack updates) is the prepared
+revenue model; no customers or revenue are claimed. See the market doc.
+
+## Development
+
+```bash
+python -m unittest discover -s tests -v   # 22 offline tests, no network
+```
+
+CI runs Python 3.10–3.12 plus estimate/plan/model-info smoke tests.
+Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Security:
+[`SECURITY.md`](SECURITY.md) · Changelog: [`CHANGELOG.md`](CHANGELOG.md)
+
+## Disclosure
+
+Built with substantial AI assistance, directed and reviewed by the author.
+Every performance claim above is reproducible from `docs/evaluation.json`
+and the shipped scripts; limits are stated where the numbers fall short.
+MIT licensed.
