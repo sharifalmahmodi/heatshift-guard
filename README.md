@@ -97,6 +97,8 @@ extrapolated.
 - **Report** (`report.py`): English + Arabic RTL supervisor sheet and
   audit JSON (input hash, bound used, per-hour reasons).
 
+Algorithm provenance (standard vs adapted vs original, with before/after):
+[`docs/algorithms.md`](docs/algorithms.md) ·
 Architecture and trade-offs: [`docs/architecture.md`](docs/architecture.md) ·
 Decisions: [`docs/adr/`](docs/adr/) · CLI reference:
 [`docs/cli-reference.md`](docs/cli-reference.md) · Prior art & market:
