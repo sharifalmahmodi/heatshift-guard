@@ -1,0 +1,150 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+from heatshift.model import estimate_wbgt
+from heatshift.optimizer import plan_day
+from heatshift.physics import (clear_sky_irradiance_wm2, reference_wbgt,
+                               simplified_wbgt_abm, wet_bulb_stull)
+from heatshift.policy import (acclimatization_cap, allowed_fraction,
+                              hydration_litres, in_ban)
+from heatshift.report import plan_to_csv, render_html
+
+
+def fake_hours(peak=33.0):
+    hours = []
+    for h in range(3, 23):
+        wbgt = peak - abs(h - 13) * 1.2
+        hours.append({"hour": h, "wbgt_mean_c": wbgt - 1.0,
+                      "wbgt_upper80_c": wbgt - 0.4, "wbgt_upper90_c": wbgt})
+    return hours
+
+
+class Physics(unittest.TestCase):
+    def test_stull_worked_example(self):
+        # Stull (2011) worked example: 20 C, 50% RH -> ~13.7 C
+        self.assertAlmostEqual(wet_bulb_stull(20, 50), 13.7, delta=0.15)
+
+    def test_wet_bulb_never_above_air(self):
+        self.assertLessEqual(wet_bulb_stull(40, 99), 40)
+
+    def test_reference_hot_humid_sun(self):
+        ref = reference_wbgt(38, 60, 2.0, 900, 0.8, 20)
+        self.assertGreater(ref["wbgt_c"], 30)
+        self.assertGreater(ref["globe_c"], 38)
+
+    def test_reference_night_globe_relaxes(self):
+        ref = reference_wbgt(30, 50, 2.0, 0, 0.0, 120)
+        self.assertAlmostEqual(ref["globe_c"], 30)
+
+    def test_clear_sky_noon_exceeds_morning(self):
+        self.assertGreater(clear_sky_irradiance_wm2(25, 196, 12),
+                           clear_sky_irradiance_wm2(25, 196, 7))
+        self.assertEqual(clear_sky_irradiance_wm2(25, 196, 2), 0.0)
+
+    def test_simplified_baseline_monotonic_in_rh(self):
+        self.assertGreater(simplified_wbgt_abm(35, 80), simplified_wbgt_abm(35, 30))
+
+
+class Policy(unittest.TestCase):
+    def test_screening_allocations(self):
+        self.assertEqual(allowed_fraction(26, "moderate", True), 1.0)
+        self.assertEqual(allowed_fraction(30, "moderate", True), 0.25)
+        self.assertEqual(allowed_fraction(33, "moderate", True), 0.0)
+        # Unacclimatized limits are stricter at the same WBGT
+        self.assertLess(allowed_fraction(28, "moderate", False),
+                        allowed_fraction(28, "moderate", True))
+
+    def test_very_heavy_never_continuous(self):
+        self.assertLessEqual(allowed_fraction(20, "very_heavy", True), 0.5)
+
+    def test_acclimatization_ramps(self):
+        self.assertEqual(acclimatization_cap(1, True), 0.2)
+        self.assertEqual(acclimatization_cap(5, True), 1.0)
+        self.assertEqual(acclimatization_cap(1, False), 0.5)
+        self.assertEqual(acclimatization_cap(9, False), 1.0)
+
+    def test_qatar_ban_window(self):
+        self.assertTrue(in_ban("qatar", 7, 15, 12.0))
+        self.assertFalse(in_ban("qatar", 7, 15, 9.0))
+        self.assertFalse(in_ban("qatar", 1, 15, 12.0))
+        self.assertFalse(in_ban("generic", 7, 15, 12.0))
+
+    def test_hydration_capped(self):
+        self.assertLessEqual(hydration_litres(600, 34), 12.0)
+        self.assertGreater(hydration_litres(480, 32), hydration_litres(480, 26))
+
+
+class Model(unittest.TestCase):
+    def test_estimate_ordering_and_bounds(self):
+        est = estimate_wbgt(42, 38, 13, 196, 25.28)
+        self.assertLessEqual(est["wbgt_mean_c"], est["wbgt_upper80_c"])
+        self.assertLessEqual(est["wbgt_upper80_c"], est["wbgt_upper90_c"])
+        self.assertGreater(est["wbgt_mean_c"], 28)
+
+    def test_estimate_wind_variant(self):
+        est = estimate_wbgt(42, 38, 13, 196, 25.28, wind_ms=6.0)
+        self.assertEqual(est["variant"], "cheap_wind")
+
+    def test_hotter_and_humid_means_higher_wbgt(self):
+        a = estimate_wbgt(35, 40, 13, 196, 25.28)["wbgt_mean_c"]
+        b = estimate_wbgt(35, 80, 13, 196, 25.28)["wbgt_mean_c"]
+        self.assertGreater(b, a)
+
+
+class Optimizer(unittest.TestCase):
+    def test_avoids_midday_peak(self):
+        plan = plan_day(fake_hours(), month=7, day=15)
+        self.assertLessEqual(plan["start_hour"], 6)
+        self.assertGreater(plan["work_minutes"], 240)
+
+    def test_qatar_ban_and_stop_respected(self):
+        plan = plan_day(fake_hours(peak=34), jurisdiction="qatar", month=7, day=15)
+        for s in plan["slots"]:
+            if 10 <= s["hour"] < 15.5:
+                self.assertEqual(s["work_minutes"], 0)
+
+    def test_clothing_reduces_work(self):
+        plain = plan_day(fake_hours(), month=7, day=15)
+        suited = plan_day(fake_hours(), clothing="double_layer_woven", month=7, day=15)
+        self.assertLess(suited["work_minutes"], plain["work_minutes"])
+
+    def test_acclimatization_cap_binds(self):
+        plan = plan_day(fake_hours(peak=29), acclim_day=1, month=7, day=15)
+        self.assertLessEqual(plan["work_minutes"], 0.2 * 11 * 60 + 0.1)
+
+    def test_presence_density_and_low_density_warning(self):
+        plan = plan_day(fake_hours(peak=36), jurisdiction="qatar", month=7, day=15)
+        self.assertEqual(plan["presence_minutes"], plan["span_hours"] * 60)
+        self.assertAlmostEqual(plan["work_density"],
+                               round(plan["work_minutes"] / plan["presence_minutes"], 3))
+        if plan["work_density"] < 0.5:
+            self.assertTrue(any(w.startswith("low_work_density")
+                                for w in plan["warnings"]))
+
+    def test_missing_hours_are_no_work(self):
+        hours = [h for h in fake_hours() if h["hour"] not in (5, 6, 7)]
+        plan = plan_day(hours, month=7, day=15)
+        for s in plan["slots"]:
+            if s["hour"] in (5, 6, 7):
+                self.assertEqual(s["work_minutes"], 0)
+
+
+class Report(unittest.TestCase):
+    def test_html_has_arabic_rtl_and_disclaimer(self):
+        plan = plan_day(fake_hours(), month=7, day=15)
+        html = render_html(plan, {"site": "Doha", "date": "2025-07-15"})
+        self.assertIn('dir="rtl"', html)
+        self.assertIn("جدول العمل الآمن", html)
+        self.assertIn("Screening estimate only", html)
+
+    def test_csv_shape(self):
+        plan = plan_day(fake_hours(), month=7, day=15)
+        lines = plan_to_csv(plan).strip().splitlines()
+        self.assertEqual(len(lines), 1 + plan["span_hours"])
+
+
+if __name__ == "__main__":
+    unittest.main()
