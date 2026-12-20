@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke — estimate and plan
+        run: |
+          heatshift estimate --temp 42 --rh 38 --hour 13 --lat 25.28 --date 2025-07-15
+          heatshift plan examples/doha-july-day.csv --lat 25.28 --jurisdiction qatar --site "Doha site" --html /tmp/plan.html --json /tmp/plan.json
+          heatshift model-info
