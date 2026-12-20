@@ -1,0 +1,241 @@
+{
+  "splits": {
+    "train": 347014,
+    "conformal": 70866,
+    "test_time": 70798,
+    "test_city": 151690,
+    "train_cities": [
+      "Doha",
+      "Dubai",
+      "Riyadh",
+      "Jeddah",
+      "Kuwait_City",
+      "Muscat",
+      "Sanaa",
+      "Cairo",
+      "Karachi",
+      "Delhi",
+      "Bangkok",
+      "Phoenix"
+    ],
+    "held_out_cities": [
+      "Aden",
+      "Baghdad",
+      "Dhaka",
+      "Seville"
+    ]
+  },
+  "variants": {
+    "cheap": {
+      "test_time_2025": {
+        "n": 70798,
+        "mae": 0.53,
+        "rmse": 0.88,
+        "bias": -0.317,
+        "p90_abs_err": 1.271,
+        "upper90_coverage": 0.798,
+        "upper80_coverage": 0.6389,
+        "danger_zone_ref_ge28": {
+          "n": 20761,
+          "mae": 0.718,
+          "rmse": 1.141,
+          "bias": -0.593,
+          "p90_abs_err": 1.829
+        },
+        "danger_zone_upper90_coverage": 0.6945
+      },
+      "test_heldout_cities": {
+        "n": 151690,
+        "mae": 0.692,
+        "rmse": 0.956,
+        "bias": 0.136,
+        "p90_abs_err": 1.382,
+        "upper90_coverage": 0.867,
+        "upper80_coverage": 0.7809,
+        "danger_zone_ref_ge28": {
+          "n": 37224,
+          "mae": 0.878,
+          "rmse": 1.244,
+          "bias": -0.203,
+          "p90_abs_err": 1.828
+        },
+        "danger_zone_upper90_coverage": 0.7494
+      }
+    },
+    "cheap_wind": {
+      "test_time_2025": {
+        "n": 70798,
+        "mae": 0.212,
+        "rmse": 0.345,
+        "bias": 0.005,
+        "p90_abs_err": 0.526,
+        "upper90_coverage": 0.8742,
+        "upper80_coverage": 0.7678,
+        "danger_zone_ref_ge28": {
+          "n": 20761,
+          "mae": 0.195,
+          "rmse": 0.333,
+          "bias": -0.042,
+          "p90_abs_err": 0.497
+        },
+        "danger_zone_upper90_coverage": 0.8563
+      },
+      "test_heldout_cities": {
+        "n": 151690,
+        "mae": 0.261,
+        "rmse": 0.488,
+        "bias": -0.045,
+        "p90_abs_err": 0.558,
+        "upper90_coverage": 0.8345,
+        "upper80_coverage": 0.7126,
+        "danger_zone_ref_ge28": {
+          "n": 37224,
+          "mae": 0.226,
+          "rmse": 0.503,
+          "bias": -0.088,
+          "p90_abs_err": 0.439
+        },
+        "danger_zone_upper90_coverage": 0.8479
+      }
+    }
+  },
+  "baselines_heldout_cities": {
+    "simplified_wbgt_abm": {
+      "n": 151690,
+      "mae": 3.472,
+      "rmse": 3.729,
+      "bias": 3.405,
+      "p90_abs_err": 5.235,
+      "danger_zone": {
+        "n": 37224,
+        "mae": 3.222,
+        "rmse": 3.443,
+        "bias": 3.071,
+        "p90_abs_err": 4.519
+      }
+    },
+    "shade_globe_equals_air": {
+      "n": 151690,
+      "mae": 1.458,
+      "rmse": 1.966,
+      "bias": -1.458,
+      "p90_abs_err": 3.038,
+      "danger_zone": {
+        "n": 37224,
+        "mae": 2.369,
+        "rmse": 2.67,
+        "bias": -2.369,
+        "p90_abs_err": 4.014
+      }
+    }
+  },
+  "leave_one_city_out_cheap": {
+    "Doha": {
+      "n": 12469,
+      "mae": 0.438,
+      "rmse": 0.689,
+      "bias": -0.069,
+      "p90_abs_err": 0.897
+    },
+    "Dubai": {
+      "n": 13205,
+      "mae": 0.391,
+      "rmse": 0.652,
+      "bias": -0.14,
+      "p90_abs_err": 0.85
+    },
+    "Riyadh": {
+      "n": 11133,
+      "mae": 0.652,
+      "rmse": 1.029,
+      "bias": -0.456,
+      "p90_abs_err": 1.53
+    },
+    "Jeddah": {
+      "n": 14411,
+      "mae": 0.381,
+      "rmse": 0.58,
+      "bias": 0.001,
+      "p90_abs_err": 0.844
+    },
+    "Kuwait_City": {
+      "n": 10654,
+      "mae": 0.543,
+      "rmse": 0.802,
+      "bias": 0.147,
+      "p90_abs_err": 1.032
+    },
+    "Muscat": {
+      "n": 13996,
+      "mae": 0.465,
+      "rmse": 0.782,
+      "bias": -0.341,
+      "p90_abs_err": 1.141
+    },
+    "Sanaa": {
+      "n": 7551,
+      "mae": 0.807,
+      "rmse": 0.99,
+      "bias": 0.386,
+      "p90_abs_err": 1.436
+    },
+    "Cairo": {
+      "n": 10263,
+      "mae": 0.434,
+      "rmse": 0.701,
+      "bias": -0.174,
+      "p90_abs_err": 0.954
+    },
+    "Karachi": {
+      "n": 13144,
+      "mae": 0.487,
+      "rmse": 0.741,
+      "bias": -0.035,
+      "p90_abs_err": 1.064
+    },
+    "Delhi": {
+      "n": 11019,
+      "mae": 0.653,
+      "rmse": 1.07,
+      "bias": -0.466,
+      "p90_abs_err": 1.672
+    },
+    "Bangkok": {
+      "n": 14591,
+      "mae": 0.95,
+      "rmse": 1.286,
+      "bias": -0.427,
+      "p90_abs_err": 1.999
+    },
+    "Phoenix": {
+      "n": 9228,
+      "mae": 0.821,
+      "rmse": 1.208,
+      "bias": -0.376,
+      "p90_abs_err": 1.925
+    }
+  },
+  "loco_mae_mean": 0.585,
+  "loco_mae_max": 0.95,
+  "policy_backtest_heldout_cities_jun_sep_2024_2025_moderate_qatar_rules": {
+    "optimizer_upper90": {
+      "days": 960,
+      "mean_work_minutes": 342.1,
+      "mean_violation_minutes": 19.7,
+      "pct_days_any_violation": 24.8
+    },
+    "fixed_06_14": {
+      "days": 960,
+      "mean_work_minutes": 470.3,
+      "mean_violation_minutes": 284.3,
+      "pct_days_any_violation": 100.0
+    },
+    "fixed_midday_ban_split": {
+      "days": 960,
+      "mean_work_minutes": 526.8,
+      "mean_violation_minutes": 144.6,
+      "pct_days_any_violation": 85.7
+    }
+  },
+  "reference_note": "Reference WBGT is a physics estimate (Stull wet-bulb + Dimiceli-Piltz globe) from ERA5-based Open-Meteo variables, not instrument truth."
+}
