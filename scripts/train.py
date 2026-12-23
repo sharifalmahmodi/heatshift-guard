@@ -125,8 +125,11 @@ def main():
         regimes = {}
         for rname, lo, hi in [("pred_lt25", -99, 25), ("pred_25_28", 25, 28), ("pred_ge28", 28, 99)]:
             m = (pred_conf >= lo) & (pred_conf < hi)
-            regimes[rname] = {"q80": round(float(np.quantile(resid_conf[m], 0.80)), 3),
-                              "q90": round(float(np.quantile(resid_conf[m], 0.90)), 3),
+            # Safety floor: regime bound never narrower than the global bound
+            # (unfloored regime worsened +wind danger-zone coverage; see
+            # docs/conformal-bound.json).
+            regimes[rname] = {"q80": round(max(q80, float(np.quantile(resid_conf[m], 0.80))), 3),
+                              "q90": round(max(q90, float(np.quantile(resid_conf[m], 0.90))), 3),
                               "n_conf": int(m.sum())}
         variants[name] = {
             "coef": [round(float(c), 6) for c in coef],
