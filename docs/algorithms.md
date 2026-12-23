@@ -17,7 +17,7 @@ here and is why field validation against a WBGT instrument is on the roadmap.
 | Simplified WBGT (Australian Bureau of Meteorology) | Published formula, as-is | Kept only as a baseline to beat |
 | ACGIH screening criteria, clothing adjustments, acclimatization ramp, jurisdiction midday bans | Published occupational-health rules, as-is | Encoded as hard constraints, never relaxed by the optimizer |
 | Ridge regression on physics-informed features | Standard method, **adapted** (below) | Physics features + physical floor/ceiling + envelope flag |
-| Split-conformal upper bounds | Standard conformal prediction, **adapted** (below) | Regime-conditional quantiles by predicted-WBGT band |
+| Split-conformal upper bounds | Standard conformal prediction, **adapted** (below) | Safety-floored regime-conditional quantiles (never narrower than global) |
 | Shift search (contiguous + split blocks, lexicographic objective) | **Original combination in this project** (below) | — |
 
 No component is claimed as a world-first invention. The contribution is the
@@ -53,18 +53,35 @@ uses the conformal upper bound, not the mean. Leave-one-city-out cheap MAE
 averages 0.585 °C but reaches 0.950 °C (Bangkok): transfer is good, not
 uniform.
 
-## Adapted algorithm 2 — regime-conditional split-conformal bound
+## Adapted algorithm 2 — safety-floored regime-conditional split-conformal bound
 
-**Original:** split-conformal prediction with one global residual quantile.
-**Adaptation:** residual quantiles are calibrated separately in three
-predicted-WBGT regimes (< 25, 25–28, ≥ 28 °C), because errors grow with heat
-and a global quantile under-covers the danger zone.
+**Original:** split-conformal prediction with one global residual quantile
+(the 0.1.0 shipped bound: cheap q90 +0.685 °C, cheap+wind +0.240 °C).
+**Adaptation (0.2.0):** residual quantiles calibrated separately in three
+predicted-WBGT regimes (< 25, 25–28, ≥ 28 °C) on the conformal split, then
+**safety-floored**: shipped q' = max(global, regime) in every band, so the
+bound is never narrower than the global bound anywhere. The floor matters:
+the unfloored regime bound *worsened* cheap+wind danger-zone coverage on
+held-out cities (84.8% → 83.0%), because hot-regime residuals are smaller on
+training cities — narrowing the bound exactly where decisions bite. That
+variant was measured and rejected; the floored variant ships.
 
-**Honest coverage:** nominal 90% upper bound covers 86.7% (cheap) / 83.5%
-(cheap+wind) on held-out cities, and only 74.9% / 84.8% in the danger zone.
-That shortfall is printed in the evaluation, not hidden: the bound is a
-safety margin with measured coverage, not a guarantee. Closing this gap
-(local recalibration per site) is roadmap work.
+**Before/after, identical rows** (shipped coefficients, no refit;
+`docs/conformal-bound.json`, rerun `scripts/conformal_benchmark.py`):
+
+| Bound (upper-90 coverage) | Cheap held-out | Cheap danger | +Wind held-out | +Wind danger |
+|---|---|---|---|---|
+| Global (0.1.0) | 86.7% | 74.9% | 83.5% | 84.8% |
+| Regime-only (rejected) | 86.7% | 75.6% | 83.7% | 83.0% |
+| **Safety-floored regime (0.2.0)** | **86.9%** | **75.7%** | **84.2%** | **85.0%** |
+
+Mean q90 width grows by ~0.01 °C. 2025 time-test coverage also improves
+(cheap 79.8% → 80.2%, +wind 87.4% → 87.9%).
+
+**Honest coverage:** nominal 90% is still not achieved on unseen cities
+(86.9% / 84.2%; danger zone 75.7% / 85.0%). That shortfall is printed, not
+hidden: the bound is a safety margin with measured coverage, not a
+guarantee. Closing this gap (local recalibration per site) is roadmap work.
 
 ## Original combination — conformal-bound lexicographic shift search
 
@@ -113,7 +130,7 @@ and no claim says it does. Residual violations come from bound under-coverage
 published ones as hard constraints. What I built is the decision layer that
 was missing for cheap-input settings: a physics-feature estimator that cuts
 held-out-city error from 3.47 °C (the standard simplified formula) to
-0.69 °C, a regime-conditional conformal bound whose real coverage I publish
+0.69 °C, a safety-floored regime-conditional conformal bound whose real coverage I publish
 including where it falls short, and an exact lexicographic search that plans
 against that bound — cutting violation minutes from 284 to 20 per day in
 backtest, at an honestly stated cost in work minutes. The reference is

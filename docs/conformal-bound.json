@@ -1,0 +1,170 @@
+{
+  "method": "Shipped coefficients (no refit). Regime quantiles recomputed on the conformal split (12 train cities, 2024) exactly as scripts/train.py does; shipped bound is safety-floored: q' = max(global, regime) per predicted-WBGT band, so it is never narrower than the 0.1.0 global bound.",
+  "reference_note": "Reference WBGT is a physics estimate, not instrument truth.",
+  "variants": {
+    "cheap": {
+      "global_shipped_0_1_0": {
+        "q80": 0.271,
+        "q90": 0.685
+      },
+      "regime_only_recomputed": {
+        "pred_lt25": {
+          "q80": 0.263,
+          "q90": 0.669,
+          "n_conf": 32937
+        },
+        "pred_25_28": {
+          "q80": 0.258,
+          "q90": 0.663,
+          "n_conf": 15651
+        },
+        "pred_ge28": {
+          "q80": 0.296,
+          "q90": 0.729,
+          "n_conf": 22278
+        }
+      },
+      "floored_shipped_0_2_0": {
+        "pred_lt25": {
+          "q80": 0.271,
+          "q90": 0.685,
+          "n_conf": 32937
+        },
+        "pred_25_28": {
+          "q80": 0.271,
+          "q90": 0.685,
+          "n_conf": 15651
+        },
+        "pred_ge28": {
+          "q80": 0.296,
+          "q90": 0.729,
+          "n_conf": 22278
+        }
+      },
+      "coverage_global_vs_regime_only": {
+        "heldout_cities": {
+          "n": 151690,
+          "n_danger": 37224,
+          "global_upper90": 0.8669,
+          "regime_upper90": 0.8667,
+          "global_upper80": 0.7808,
+          "regime_upper80": 0.78,
+          "global_danger_upper90": 0.7492,
+          "regime_danger_upper90": 0.7563,
+          "mean_q90_global": 0.685,
+          "mean_q90_regime": 0.683
+        },
+        "test_time_2025": {
+          "n": 70798,
+          "n_danger": 20761,
+          "global_upper90": 0.7979,
+          "regime_upper90": 0.7983,
+          "global_upper80": 0.6388,
+          "regime_upper80": 0.6397,
+          "global_danger_upper90": 0.6943,
+          "regime_danger_upper90": 0.7065,
+          "mean_q90_global": 0.685,
+          "mean_q90_regime": 0.684
+        }
+      },
+      "coverage_floored": {
+        "heldout_cities": {
+          "upper90": 0.8688,
+          "upper80": 0.7825,
+          "danger_upper90": 0.757,
+          "mean_q90": 0.696,
+          "mean_q80": 0.277
+        },
+        "test_time_2025": {
+          "upper90": 0.8018,
+          "upper80": 0.644,
+          "danger_upper90": 0.7076,
+          "mean_q90": 0.697,
+          "mean_q80": 0.278
+        }
+      }
+    },
+    "cheap_wind": {
+      "global_shipped_0_1_0": {
+        "q80": 0.126,
+        "q90": 0.24
+      },
+      "regime_only_recomputed": {
+        "pred_lt25": {
+          "q80": 0.14,
+          "q90": 0.247,
+          "n_conf": 32906
+        },
+        "pred_25_28": {
+          "q80": 0.133,
+          "q90": 0.262,
+          "n_conf": 15719
+        },
+        "pred_ge28": {
+          "q80": 0.098,
+          "q90": 0.205,
+          "n_conf": 22241
+        }
+      },
+      "floored_shipped_0_2_0": {
+        "pred_lt25": {
+          "q80": 0.14,
+          "q90": 0.247,
+          "n_conf": 32906
+        },
+        "pred_25_28": {
+          "q80": 0.133,
+          "q90": 0.262,
+          "n_conf": 15719
+        },
+        "pred_ge28": {
+          "q80": 0.126,
+          "q90": 0.24,
+          "n_conf": 22241
+        }
+      },
+      "coverage_global_vs_regime_only": {
+        "heldout_cities": {
+          "n": 151690,
+          "n_danger": 37224,
+          "global_upper90": 0.8345,
+          "regime_upper90": 0.8368,
+          "global_upper80": 0.7138,
+          "regime_upper80": 0.7147,
+          "global_danger_upper90": 0.848,
+          "regime_danger_upper90": 0.8297,
+          "mean_q90_global": 0.24,
+          "mean_q90_regime": 0.241
+        },
+        "test_time_2025": {
+          "n": 70798,
+          "n_danger": 20761,
+          "global_upper90": 0.8742,
+          "regime_upper90": 0.8734,
+          "global_upper80": 0.7686,
+          "regime_upper80": 0.7688,
+          "global_danger_upper90": 0.8564,
+          "regime_danger_upper90": 0.8382,
+          "mean_q90_global": 0.24,
+          "mean_q90_regime": 0.238
+        }
+      },
+      "coverage_floored": {
+        "heldout_cities": {
+          "upper90": 0.8418,
+          "upper80": 0.7264,
+          "danger_upper90": 0.8499,
+          "mean_q90": 0.25,
+          "mean_q80": 0.135
+        },
+        "test_time_2025": {
+          "upper90": 0.8789,
+          "upper80": 0.7816,
+          "danger_upper90": 0.857,
+          "mean_q90": 0.248,
+          "mean_q80": 0.134
+        }
+      }
+    }
+  }
+}

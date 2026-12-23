@@ -17,8 +17,8 @@ heatshift plan examples/doha-july-day.csv --lat 25.28 --jurisdiction qatar
 
 | Method | Held-out-city MAE | Danger-zone MAE (ref ≥ 28 °C) | Upper-90 coverage |
 |---|---|---|---|
-| HeatShift cheap (T/RH/time/lat) | 0.69 °C | 0.88 | 86.7% |
-| HeatShift cheap + wind | 0.26 °C | 0.23 | 83.5% |
+| HeatShift cheap (T/RH/time/lat) | 0.69 °C | 0.88 | 86.9% |
+| HeatShift cheap + wind | 0.26 °C | 0.23 | 84.2% |
 | Simplified WBGT (Australian BOM) | 3.47 °C | 3.22 | — (bias +3.4 °C) |
 | Shade assumption (globe = air) | 1.46 °C | 2.37 | — (bias −1.46 °C, unsafe) |
 
@@ -35,7 +35,7 @@ vs fixed 06:00–14:00 at 284.3 and fixed midday-ban split at 144.6.
   study against a calibrated WBGT instrument is the decisive next
   evaluation and is not claimed as done.
 - Nominal 90% upper-bound coverage is not fully achieved on unseen
-  cities (86.7% / 83.5%). Screening criteria gate the plan on top of the
+  cities (86.9% / 84.2%). Screening criteria gate the plan on top of the
   bound for exactly this reason.
 - Presence cost is reported (`presence_minutes`, `work_density`,
   low-density warning): safety bought with idle presence is visible.

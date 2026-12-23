@@ -12,8 +12,9 @@ checked on the date in the pack; verify the current official notice, and
 follow your site programme and local law.
 
 **"Your upper bound misses its nominal 90% coverage on new cities."**
-Correct, and disclosed: 86.7% (cheap) / 83.5% (+wind) on held-out cities,
-74.9% / 84.8% in the danger zone. That is why ACGIH screening criteria
+Correct, and disclosed: 86.9% (cheap) / 84.2% (+wind) on held-out cities,
+75.7% / 85.0% in the danger zone (0.2.0 safety-floored bound; see
+`docs/conformal-bound.json`). That is why ACGIH screening criteria
 gate allocations on top of the bound, and why instrument-calibration mode
 (fit a site offset from a week of real readings) is roadmap item one.
 
