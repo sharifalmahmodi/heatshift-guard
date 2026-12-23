@@ -4,15 +4,25 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-23
 ### Added
 - Presence minutes, work density, and a low-work-density warning in plan
   JSON/HTML: a safe plan that keeps a crew present 11 h for 255 productive
   minutes now says so, instead of hiding the cost inside the span.
+- Safety-floored regime-conditional conformal bound: regime quantiles by
+  predicted-WBGT band now ship in `model.json`, floored at the global
+  quantile so the bound is never narrower than 0.1.0 anywhere. Held-out-city
+  upper-90 coverage 86.7% → 86.9% (cheap, danger zone 74.9% → 75.7%) and
+  83.5% → 84.2% (+wind, danger 84.8% → 85.0%) at ~0.01 °C mean width cost.
+  The unfloored regime bound was measured and rejected (it worsened +wind
+  danger-zone coverage to 83.0%). Full table: `docs/conformal-bound.json`,
+  rerun `scripts/conformal_benchmark.py`.
 ### Fixed
 - Arabic supervisor section now carries `dir="rtl"` (was CSS-only), so
   screen readers and bidi handling are correct; regression test added by
   the existing report test that caught it.
+- Docs claimed a regime-conditional bound while `model.json` shipped only
+  global quantiles; artefact and docs now match, with regression tests.
 
 ## [0.1.0] - 2026-12-20
 ### Added

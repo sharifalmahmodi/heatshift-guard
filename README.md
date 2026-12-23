@@ -37,14 +37,14 @@ Trained on hourly Open-Meteo archive data (ERA5-based, CC BY 4.0),
 
 | Variant (held-out cities) | MAE | RMSE | Danger-zone MAE (ref ≥ 28 °C) | Upper-90 coverage |
 |---|---|---|---|---|
-| Cheap (T/RH/time/lat) | **0.69 °C** | 0.96 | 0.88 | 86.7% (74.9% in danger zone) |
-| Cheap + wind | **0.26 °C** | 0.49 | 0.23 | 83.5% (84.8% in danger zone) |
+| Cheap (T/RH/time/lat) | **0.69 °C** | 0.96 | 0.88 | 86.9% (75.7% in danger zone) |
+| Cheap + wind | **0.26 °C** | 0.49 | 0.23 | 84.2% (85.0% in danger zone) |
 | Simplified WBGT (Australian BOM formula) | 3.47 °C | 3.73 | 3.22 | — (bias +3.4 °C) |
 | Shade assumption (globe = air) | 1.46 °C | 1.97 | 2.37 | — (bias −1.46 °C, unsafe direction) |
 
 Leave-one-city-out (cheap variant): mean MAE **0.585 °C**, worst city
 0.95 °C (Bangkok). Honest limit: nominal 90% upper-bound coverage is not
-fully achieved on unseen cities (86.7% / 83.5%); that shortfall is printed
+fully achieved on unseen cities (86.9% / 84.2%); that shortfall is printed
 in the evaluation, not hidden, and is why screening criteria — not the
 bound alone — gate the plan.
 
@@ -61,6 +61,7 @@ that trade-off is stated, not spun.
 ![Safe shift plan for a Doha July day under Qatar rules](docs/screenshots/01-plan-overview.png)
 ![Held-out-city measured metrics vs baselines](docs/screenshots/02-measured-metrics.png)
 ![Policy backtest vs fixed-clock bans](docs/screenshots/03-policy-backtest.png)
+![Safety-floored conformal bound coverage, global vs regime-only vs floored](docs/screenshots/04-conformal-bound.png)
 
 ## Quick start
 
@@ -119,7 +120,7 @@ revenue model; no customers or revenue are claimed. See the market doc.
 ## Development
 
 ```bash
-python -m unittest discover -s tests -v   # 22 offline tests, no network
+python -m unittest discover -s tests -v   # 24 offline tests, no network
 ```
 
 CI runs Python 3.10–3.12 plus estimate/plan/model-info smoke tests.
