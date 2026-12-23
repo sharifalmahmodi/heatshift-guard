@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from heatshift.model import estimate_wbgt
+from heatshift.model import estimate_wbgt, load_model
 from heatshift.optimizer import plan_day
 from heatshift.physics import (clear_sky_irradiance_wm2, reference_wbgt,
                                simplified_wbgt_abm, wet_bulb_stull)
@@ -144,6 +144,28 @@ class Report(unittest.TestCase):
         plan = plan_day(fake_hours(), month=7, day=15)
         lines = plan_to_csv(plan).strip().splitlines()
         self.assertEqual(len(lines), 1 + plan["span_hours"])
+
+
+class ConformalBound(unittest.TestCase):
+    def test_regime_quantiles_shipped_and_safety_floored(self):
+        # 0.2.0: regime quantiles must ship in model.json and never be
+        # narrower than the global bound in any band (unfloored regime
+        # worsened +wind danger-zone coverage; docs/conformal-bound.json).
+        model = load_model()
+        for name, var in model["variants"].items():
+            self.assertIn("conformal_by_regime", var, name)
+            g = var["conformal_residual_quantiles"]
+            for band, q in var["conformal_by_regime"].items():
+                self.assertGreaterEqual(q["q80"], g["q80"], (name, band))
+                self.assertGreaterEqual(q["q90"], g["q90"], (name, band))
+
+    def test_estimate_uses_regime_bound(self):
+        model = load_model()
+        est = estimate_wbgt(44, 45, 13, 196, 25.28)  # hot: pred >= 28 band
+        q = model["variants"]["cheap"]["conformal_by_regime"]["pred_ge28"]
+        self.assertGreaterEqual(est["wbgt_mean_c"], 28)
+        self.assertAlmostEqual(est["wbgt_upper90_c"] - est["wbgt_mean_c"],
+                               q["q90"], delta=0.02)
 
 
 if __name__ == "__main__":
