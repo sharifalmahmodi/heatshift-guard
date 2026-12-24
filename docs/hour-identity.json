@@ -1,0 +1,35 @@
+{
+  "days": [
+    {
+      "file": "examples/doha-july-day.csv",
+      "date": "2025-07-30",
+      "hottest_hour": 12,
+      "hottest_upper90_c": 34.07,
+      "clean_plan_work_minutes": 255.0,
+      "clean_stop_work_hours": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "legacy_all_hours_work_clean": 570.0,
+      "legacy_all_hours_work_cooler_duplicate": 630.0,
+      "legacy_extra_work_minutes_from_duplicate": 60.0,
+      "shipped_refusal": "duplicate hour 12: one reading per hour; duplicates are refused, never silently overwritten"
+    },
+    {
+      "file": "examples/aden-july-day.csv",
+      "date": "2025-07-28",
+      "hottest_hour": 11,
+      "hottest_upper90_c": 33.2,
+      "clean_plan_work_minutes": 405.0,
+      "clean_stop_work_hours": [
+        17
+      ],
+      "legacy_all_hours_work_clean": 765.0,
+      "legacy_all_hours_work_cooler_duplicate": 825.0,
+      "legacy_extra_work_minutes_from_duplicate": 60.0,
+      "shipped_refusal": "duplicate hour 11: one reading per hour; duplicates are refused, never silently overwritten"
+    }
+  ]
+}
