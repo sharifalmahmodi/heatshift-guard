@@ -9,7 +9,7 @@ import sys
 from datetime import date
 
 from .model import estimate_wbgt, load_model
-from .optimizer import plan_day
+from .optimizer import InputContractError, plan_day
 from .policy import CLOTHING, JURISDICTIONS, WORKLOAD_EXAMPLES
 from .report import audit_record, plan_to_csv, render_html
 
@@ -27,22 +27,59 @@ def _add_plan_args(p):
 
 
 def _hours_from_csv(path, lat):
-    hours, meta_date = [], None
+    """Parse one day of hourly readings. Identity is strict (0.3.0):
+    duplicate hours, multi-date files, sub-hourly timestamps and
+    fractional hours are refused by name — never silently collapsed,
+    because a cooler duplicate could erase a dangerous hour."""
+    hours, meta_date, seen = [], None, set()
     with open(path, newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            # Accept either ISO timestamp or bare hour column.
+        reader = csv.DictReader(fh)
+        fields = reader.fieldnames or []
+        for col in ("temp_c", "rh_pct"):
+            if col not in fields:
+                raise ValueError(f"CSV missing required column {col!r}")
+        if not ({"time", "timestamp", "hour"} & set(fields)):
+            raise ValueError("CSV needs a 'time'/'timestamp' or 'hour' column")
+        for lineno, row in enumerate(reader, start=2):
             ts = row.get("time") or row.get("timestamp") or ""
             if ts and "T" in ts:
                 d = date.fromisoformat(ts[:10])
-                hour = int(ts[11:13])
+                clock = ts[11:]
+                parts = clock.split(":")
+                hour = int(parts[0])
+                minute = int(parts[1]) if len(parts) > 1 else 0
+                second = int(float(parts[2])) if len(parts) > 2 else 0
+                if minute or second:
+                    raise ValueError(
+                        f"line {lineno}: sub-hourly timestamp {ts!r}; "
+                        "one reading per whole hour")
+                if meta_date is not None and d != meta_date:
+                    raise ValueError(
+                        f"line {lineno}: date {d} differs from {meta_date}; "
+                        "one day per file")
                 meta_date = d
             else:
-                hour = int(float(row["hour"]))
+                raw = float(row["hour"])
+                if raw != int(raw):
+                    raise ValueError(f"line {lineno}: fractional hour {raw!r}")
+                hour = int(raw)
                 d = meta_date or date.today()
-            est = estimate_wbgt(float(row["temp_c"]), float(row["rh_pct"]), hour,
-                                d.timetuple().tm_yday, lat,
-                                float(row["wind_ms"]) if row.get("wind_ms") else None)
+            if not 0 <= hour <= 23:
+                raise ValueError(f"line {lineno}: hour {hour} outside [0, 23]")
+            if hour in seen:
+                raise ValueError(
+                    f"line {lineno}: duplicate hour {hour}; duplicates are "
+                    "refused, never silently overwritten")
+            seen.add(hour)
+            try:
+                temp = float(row["temp_c"]); rh = float(row["rh_pct"])
+                wind = float(row["wind_ms"]) if row.get("wind_ms") else None
+            except (TypeError, ValueError):
+                raise ValueError(f"line {lineno}: non-numeric temp_c/rh_pct/wind_ms")
+            est = estimate_wbgt(temp, rh, hour, d.timetuple().tm_yday, lat, wind)
             hours.append({"hour": hour, **est})
+    if not hours:
+        raise ValueError("CSV has no data rows")
     return hours, meta_date
 
 
@@ -79,6 +116,14 @@ def main(argv=None):
     sub.add_parser("model-info", help="print model provenance and evaluation summary")
 
     args = ap.parse_args(argv)
+    try:
+        return _run(args)
+    except (InputContractError, ValueError) as exc:
+        print(f"heatshift: refused: {exc}", file=sys.stderr)
+        return 3
+
+
+def _run(args):
 
     if args.cmd == "estimate":
         d = date.fromisoformat(args.date) if args.date else date.today()

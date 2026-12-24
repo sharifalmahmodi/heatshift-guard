@@ -11,7 +11,48 @@ adjustment), never the mean estimate. Constraints, in order:
 """
 from __future__ import annotations
 
-from .policy import CLOTHING, JURISDICTIONS, acclimatization_cap, allowed_fraction, hydration_litres, in_ban
+import math
+
+from .policy import CLOTHING, JURISDICTIONS, WORKLOAD_EXAMPLES, acclimatization_cap, allowed_fraction, hydration_litres, in_ban
+
+
+class InputContractError(ValueError):
+    """Named refusal for plan inputs that cannot be interpreted safely."""
+
+
+_BOUND_KEYS = {"mean": "wbgt_mean_c", "upper80": "wbgt_upper80_c",
+               "upper90": "wbgt_upper90_c"}
+
+
+def _validate(hours, workload, clothing, jurisdiction, span_hours, bound):
+    if workload not in WORKLOAD_EXAMPLES:
+        raise InputContractError(f"unknown workload {workload!r}")
+    if clothing not in CLOTHING:
+        raise InputContractError(f"unknown clothing {clothing!r}")
+    if jurisdiction not in JURISDICTIONS:
+        raise InputContractError(f"unknown jurisdiction {jurisdiction!r}")
+    if bound not in _BOUND_KEYS:
+        raise InputContractError(f"unknown bound {bound!r}")
+    if isinstance(span_hours, bool) or not isinstance(span_hours, int) \
+            or not 1 <= span_hours <= 24:
+        raise InputContractError(f"span_hours must be an integer in [1, 24], got {span_hours!r}")
+    key = _BOUND_KEYS[bound]
+    seen = set()
+    for h in hours:
+        hour = h.get("hour") if isinstance(h, dict) else None
+        if isinstance(hour, bool) or not isinstance(hour, (int, float)) \
+                or not math.isfinite(hour) or hour != int(hour) or not 0 <= hour <= 23:
+            raise InputContractError(f"hour must be a whole hour in [0, 23], got {hour!r}")
+        if int(hour) in seen:
+            raise InputContractError(
+                f"duplicate hour {int(hour)}: one reading per hour; "
+                "duplicates are refused, never silently overwritten")
+        seen.add(int(hour))
+        value = h.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value):
+            raise InputContractError(
+                f"hour {int(hour)}: {key} must be a finite number, got {value!r}")
 
 
 def plan_day(hours, *, workload="moderate", acclimatized=True, clothing="work_clothes",
@@ -20,8 +61,9 @@ def plan_day(hours, *, workload="moderate", acclimatized=True, clothing="work_cl
     """hours: list of dicts with hour (float), wbgt_mean_c, wbgt_upper80/90_c.
     Returns the best plan dict. Hours need not be contiguous in the input;
     missing hours inside a span are treated as no-work (unknown = unsafe)."""
+    _validate(hours, workload, clothing, jurisdiction, span_hours, bound)
     by_hour = {int(h["hour"]): h for h in hours}
-    key = {"mean": "wbgt_mean_c", "upper80": "wbgt_upper80_c", "upper90": "wbgt_upper90_c"}[bound]
+    key = _BOUND_KEYS[bound]
     cloth = CLOTHING[clothing]
     stop = JURISDICTIONS[jurisdiction]["wbgt_stop_c"]
 
