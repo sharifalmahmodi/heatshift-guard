@@ -168,5 +168,38 @@ class ConformalBound(unittest.TestCase):
                                q["q90"], delta=0.02)
 
 
+class HourIdentityContract(unittest.TestCase):
+    # 0.3.0: duplicate/sub-hourly/multi-date hours refused, never collapsed
+    # (a cooler duplicate of the hottest hour added +30/+45 planned work
+    # minutes on the Doha/Aden example days under 0.2.0).
+    def test_duplicate_hour_refused(self):
+        hours = fake_hours()
+        with self.assertRaises(ValueError):
+            plan_day(hours + [dict(hours[12])], month=7, day=15)
+
+    def test_fractional_and_nan_refused(self):
+        hours = fake_hours(); hours[3] = {**hours[3], "hour": 3.5}
+        with self.assertRaises(ValueError):
+            plan_day(hours, month=7, day=15)
+        hours = fake_hours(); hours[3] = {**hours[3], "wbgt_upper90_c": float("nan")}
+        with self.assertRaises(ValueError):
+            plan_day(hours, month=7, day=15)
+
+    def test_unknown_names_refused(self):
+        for kw in ({"workload": "extreme"}, {"clothing": "suit"},
+                   {"jurisdiction": "mars"}, {"bound": "upper99"},
+                   {"span_hours": 0}):
+            with self.assertRaises(ValueError, msg=str(kw)):
+                plan_day(fake_hours(), month=7, day=15, **kw)
+
+    def test_estimate_input_contract(self):
+        for args in [(42, 138, 13, 196, 25.28), (42, 38, 25, 196, 25.28),
+                     (float("nan"), 38, 13, 196, 25.28)]:
+            with self.assertRaises(ValueError, msg=str(args)):
+                estimate_wbgt(*args)
+        with self.assertRaises(ValueError):
+            estimate_wbgt(42, 38, 13, 196, 25.28, wind_ms=-1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
