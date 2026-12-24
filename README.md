@@ -62,6 +62,7 @@ that trade-off is stated, not spun.
 ![Held-out-city measured metrics vs baselines](docs/screenshots/02-measured-metrics.png)
 ![Policy backtest vs fixed-clock bans](docs/screenshots/03-policy-backtest.png)
 ![Safety-floored conformal bound coverage, global vs regime-only vs floored](docs/screenshots/04-conformal-bound.png)
+![Hour-identity contract: cooler duplicate of hottest hour refused (0.3.0)](docs/screenshots/05-hour-identity.png)
 
 ## Quick start
 
@@ -76,8 +77,12 @@ heatshift audit examples/aden-july-day.csv --lat 12.79 --jurisdiction generic
 heatshift model-info
 ```
 
-Input CSV: hourly rows `time,temp_c,rh_pct[,wind_ms]`. Missing hours are
-treated as no-work. Out-of-envelope inputs are flagged, never silently
+Input CSV: hourly rows `time,temp_c,rh_pct[,wind_ms]`, one day per file,
+one reading per whole hour — duplicate hours, multi-date files and
+sub-hourly timestamps are refused by name (CLI exit 3), never silently
+collapsed: under 0.2.0 a cooler duplicate of the hottest hour added
++30/+45 planned work minutes on the Doha/Aden example days
+(`docs/hour-identity.json`). Missing hours are treated as no-work. Out-of-envelope inputs are flagged, never silently
 extrapolated.
 
 ## How it works

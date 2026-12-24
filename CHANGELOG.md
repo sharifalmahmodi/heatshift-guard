@@ -4,6 +4,18 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
+## [0.3.0] - 2026-12-25
+### Fixed
+- Hour-identity contract: duplicate hours, multi-date CSVs, sub-hourly
+  timestamps (`13:30`) and fractional hours were silently collapsed by
+  dict keying (last row wins) — appending a cooler duplicate of the
+  hottest hour added +30 planned work minutes on the Doha example day
+  and +45 on Aden, shifting stop-work hours. All are now refused by
+  name (CLI exit 3), as are non-finite readings, RH outside [0, 100],
+  negative wind, and unknown workload/clothing/jurisdiction/bound.
+  Clean example plans are unchanged; no model change. Evidence:
+  `docs/hour-identity.json`, rerun `scripts/hour_identity_benchmark.py`.
+
 ## [0.2.0] - 2026-12-23
 ### Added
 - Presence minutes, work density, and a low-work-density warning in plan
