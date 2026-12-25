@@ -147,10 +147,12 @@ def _run(args):
                     span_hours=args.span_hours, acclim_day=args.acclim_day,
                     new_worker=not args.returning_worker, month=d.month, day=d.day,
                     bound=args.bound)
-    meta = {"site": args.site, "date": d.isoformat(), "lat": args.lat}
+    meta = {"site": args.site, "date": d.isoformat(), "lat": args.lat,
+            "model_sha256": load_model()["sha256"]}
     with open(args.csv, "rb") as fh:
         sha = hashlib.sha256(fh.read()).hexdigest()
-    record = audit_record(plan, meta, sha)
+    record = audit_record(plan, meta, sha,
+                          model_sha256=meta["model_sha256"])
     print(f"HeatShift plan {meta['site']} {meta['date']}: "
           f"{plan['start_hour']:02d}:00-{plan['end_hour']:02d}:00 span, "
           f"{plan['work_minutes']:.0f} work min, peak WBGT eff upper "

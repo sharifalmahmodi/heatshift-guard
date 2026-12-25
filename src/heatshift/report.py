@@ -84,6 +84,7 @@ jurisdiction: {plan['jurisdiction']} · planned on WBGT {plan['bound_used']} bou
 </div>
 <div class="chart">{bars}</div>
 <p><strong>Stop-work hours inside span:</strong> {stop}</p>
+{f'<p><strong>Model fingerprint (sha256):</strong> <span dir="ltr">{html.escape(str(meta["model_sha256"])[:16])}…</span></p>' if meta.get('model_sha256') else ''}
 <p><strong>Presence:</strong> {plan.get('presence_minutes','—')} min · <strong>work density:</strong> {plan.get('work_density','—')}</p>
 {''.join(f'<div class="warn">{html.escape(w)}</div>' for w in plan.get('warnings',[]))}
 <table><tr><th>Hour</th><th>WBGT eff. upper (°C)</th><th>Allocation</th><th>Reason</th></tr>{rows_en}</table>
@@ -101,11 +102,15 @@ jurisdiction: {plan['jurisdiction']} · planned on WBGT {plan['bound_used']} bou
 </main></body></html>"""
 
 
-def audit_record(plan, meta, inputs_sha256):
+def audit_record(plan, meta, inputs_sha256, model_sha256=None):
+    if model_sha256 is None:
+        from .model import load_model
+        model_sha256 = load_model()["sha256"]
     return {
         "tool": "heatshift-guard",
         "meta": meta,
         "inputs_sha256": inputs_sha256,
+        "model_sha256": model_sha256,
         "plan": plan,
         "disclaimer": DISCLAIMER_EN,
     }
