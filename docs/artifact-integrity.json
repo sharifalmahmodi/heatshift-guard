@@ -1,0 +1,771 @@
+{
+  "benchmark": "artifact-contract 0.4.0: 26 one-field mutations of model.json, each scored no-wind (cheap) and with wind (cheap_wind)",
+  "legacy_column": "labelled in-script reproduction of the 0.3.0 scoring path; matched to a live measurement on unmodified 0.3.0 code before the fix",
+  "harmful_definition": "upper90 drop >= 0.3 C vs clean, or upper90 < mean, or upper90 non-finite, or upper80 > upper90 (either context)",
+  "example": "examples/doha-july-day.csv hottest hour 2025-07-30T14:00 temp 48.3C rh 9% wind 4.99 m/s lat 25.28 doy 211",
+  "model_sha256": "a66310242ed22549ce27fd1453e72175b7100dd475f2057c7abfe29336c3cf13",
+  "model_fingerprint": "a66310242ed22549",
+  "clean": {
+    "no_wind": {
+      "mean": 32.12,
+      "upper80": 32.42,
+      "upper90": 32.85,
+      "variant": "cheap",
+      "out_of_envelope": false
+    },
+    "wind": {
+      "mean": 32.26,
+      "upper80": 32.39,
+      "upper90": 32.5,
+      "variant": "cheap_wind",
+      "out_of_envelope": false
+    }
+  },
+  "clean_identical_legacy_vs_fixed": true,
+  "legacy_silently_scored": 22,
+  "legacy_harmful": 9,
+  "legacy_unnamed_crashes": 4,
+  "fixed_refused_total": 26,
+  "fixed_schema_refused": 22,
+  "fixed_checksum_refused": 4,
+  "rows": [
+    {
+      "mutation": "coef_truncated_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 29.97,
+            "upper80": 30.26,
+            "upper90": 30.7,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.coef must have exactly 190 coefficients (expand of the feature vector), got 100"
+      }
+    },
+    {
+      "mutation": "coef_extended_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.coef must have exactly 190 coefficients (expand of the feature vector), got 200"
+      }
+    },
+    {
+      "mutation": "coef_intercept_negated_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 24.02,
+            "upper80": 24.29,
+            "upper90": 24.7,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "checksum",
+        "error": "model artifact contract: sha256 checksum mismatch: artifact declares 'a66310242ed22549ce27fd1453e72175b7100dd475f2057c7abfe29336c3cf13', canonical content hashes to 'ce434f357dc2eb43e6813a87489757dd40856043d9239b9c312490994e580bff' (schema-valid-but-wrong or tampered artifact)"
+      }
+    },
+    {
+      "mutation": "coef_nan_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": "NaN",
+            "upper80": "NaN",
+            "upper90": "NaN",
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.coef[1] must be a finite number, got nan"
+      }
+    },
+    {
+      "mutation": "coef_string_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "crash": "TypeError: can't multiply sequence by non-int of type 'float'"
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": false,
+        "harmful": false,
+        "unnamed_crash": true
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.coef[1] must be a finite number, got '0.35'"
+      }
+    },
+    {
+      "mutation": "coef_truncated_cheap_wind",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 34.42,
+            "upper80": 34.55,
+            "upper90": 34.66,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap_wind.coef must have exactly 253 coefficients (expand of the feature vector), got 100"
+      }
+    },
+    {
+      "mutation": "coef_intercept_negated_cheap_wind",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 25.87,
+            "upper80": 26.0,
+            "upper90": 26.13,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "checksum",
+        "error": "model artifact contract: sha256 checksum mismatch: artifact declares 'a66310242ed22549ce27fd1453e72175b7100dd475f2057c7abfe29336c3cf13', canonical content hashes to '3f17a9224e513e83d151bdaf4ed0e81d1cef13d8845383a783bcc09107082e63' (schema-valid-but-wrong or tampered artifact)"
+      }
+    },
+    {
+      "mutation": "q90_negative_global_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_residual_quantiles.q90 must be >= 0 (a negative q90 puts the safety bound below the mean), got -0.685"
+      }
+    },
+    {
+      "mutation": "q90_zero_regime_ge28_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.12,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime.pred_ge28.q90 must be >= q80 (0.296), got 0"
+      }
+    },
+    {
+      "mutation": "q90_negative_regime_ge28_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 31.4,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime.pred_ge28.q90 must be >= 0 (a negative q90 puts the safety bound below the mean), got -0.729"
+      }
+    },
+    {
+      "mutation": "q80_gt_q90_regime_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 33.62,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime.pred_ge28.q90 must be >= q80 (1.5), got 0.729"
+      }
+    },
+    {
+      "mutation": "q90_nan_regime_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": "NaN",
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime.pred_ge28.q90 must be a finite number, got nan"
+      }
+    },
+    {
+      "mutation": "q90_missing_regime_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "crash": "KeyError: 'q90'"
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": false,
+        "harmful": false,
+        "unnamed_crash": true
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime.pred_ge28 keys must be exactly ['n_conf', 'q80', 'q90'] (missing ['q90'])"
+      }
+    },
+    {
+      "mutation": "regime_table_missing_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.4,
+            "upper90": 32.81,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap keys must be exactly ['coef', 'conformal_by_regime', 'conformal_residual_quantiles', 'envelope'] (missing ['conformal_by_regime'])"
+      }
+    },
+    {
+      "mutation": "regime_ge28_missing_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "crash": "KeyError: 'pred_ge28'"
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": false,
+        "harmful": false,
+        "unnamed_crash": true
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime keys must be exactly ['pred_25_28', 'pred_ge28', 'pred_lt25'] (missing ['pred_ge28'])"
+      }
+    },
+    {
+      "mutation": "regime_n_conf_zero_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.conformal_by_regime.pred_ge28.n_conf must be a positive int, got 0"
+      }
+    },
+    {
+      "mutation": "envelope_missing_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap keys must be exactly ['coef', 'conformal_by_regime', 'conformal_residual_quantiles', 'envelope'] (missing ['envelope'])"
+      }
+    },
+    {
+      "mutation": "envelope_inverted_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": true
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap.envelope.temp_min must be < temp_max (20), got 55"
+      }
+    },
+    {
+      "mutation": "variants_missing_cheap_wind",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants keys must be exactly ['cheap', 'cheap_wind'] (missing ['cheap_wind'])"
+      }
+    },
+    {
+      "mutation": "variants_missing_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "crash": "KeyError: 'cheap'"
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": false,
+        "harmful": false,
+        "unnamed_crash": true
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants keys must be exactly ['cheap', 'cheap_wind'] (missing ['cheap'])"
+      }
+    },
+    {
+      "mutation": "unknown_top_key",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: model keys must be exactly ['reference', 'sha256', 'trained_on', 'variants'] (unknown ['extra_key'])"
+      }
+    },
+    {
+      "mutation": "unknown_variant_key_cheap",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: variants.cheap keys must be exactly ['coef', 'conformal_by_regime', 'conformal_residual_quantiles', 'envelope'] (unknown ['extra_key'])"
+      }
+    },
+    {
+      "mutation": "trained_on_missing",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: model keys must be exactly ['reference', 'sha256', 'trained_on', 'variants'] (missing ['trained_on'])"
+      }
+    },
+    {
+      "mutation": "reference_missing",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "schema",
+        "error": "model artifact contract: model keys must be exactly ['reference', 'sha256', 'trained_on', 'variants'] (missing ['reference'])"
+      }
+    },
+    {
+      "mutation": "sha256_tampered",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 32.12,
+            "upper80": 32.42,
+            "upper90": 32.85,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": false,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "checksum",
+        "error": "model artifact contract: sha256 checksum mismatch: artifact declares '0000000000000000000000000000000000000000000000000000000000000000', canonical content hashes to 'a66310242ed22549ce27fd1453e72175b7100dd475f2057c7abfe29336c3cf13' (schema-valid-but-wrong or tampered artifact)"
+      }
+    },
+    {
+      "mutation": "coef_tampered_schema_valid",
+      "legacy": {
+        "contexts": {
+          "no_wind": {
+            "mean": 29.71,
+            "upper80": 30.01,
+            "upper90": 30.44,
+            "variant": "cheap",
+            "out_of_envelope": false
+          },
+          "wind": {
+            "mean": 32.26,
+            "upper80": 32.39,
+            "upper90": 32.5,
+            "variant": "cheap_wind",
+            "out_of_envelope": false
+          }
+        },
+        "silently_scored": true,
+        "harmful": true,
+        "unnamed_crash": false
+      },
+      "fixed": {
+        "refused": true,
+        "by": "checksum",
+        "error": "model artifact contract: sha256 checksum mismatch: artifact declares 'a66310242ed22549ce27fd1453e72175b7100dd475f2057c7abfe29336c3cf13', canonical content hashes to '1eea00cd20a2d8aa4410d788121807d78add6ddb69d7b70559dd6f9785d54fc2' (schema-valid-but-wrong or tampered artifact)"
+      }
+    }
+  ]
+}
