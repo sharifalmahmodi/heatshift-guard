@@ -507,5 +507,6 @@
   }
  },
  "trained_on": "Open-Meteo archive hourly 2019-2023, 12 cities; conformal 2024",
- "reference": "Reference WBGT is a physics estimate (Stull wet-bulb + Dimiceli-Piltz globe) from ERA5-based Open-Meteo variables, not instrument truth."
+ "reference": "Reference WBGT is a physics estimate (Stull wet-bulb + Dimiceli-Piltz globe) from ERA5-based Open-Meteo variables, not instrument truth.",
+ "sha256": "a66310242ed22549ce27fd1453e72175b7100dd475f2057c7abfe29336c3cf13"
 }
