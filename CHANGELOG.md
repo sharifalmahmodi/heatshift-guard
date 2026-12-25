@@ -4,6 +4,33 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
+## [0.4.0] - 2026-12-25
+### Fixed
+- Model artifact contract: `load_model()` was a bare `json.load` and
+  `_predict` zip-truncated coefficient lists, so a corrupted
+  `model.json` scored silently. Measured live on 0.3.0 with 26
+  one-field mutations on the Doha example's hottest hour
+  (2025-07-30 14:00, clean upper90 32.85 °C cheap / 32.50 °C +wind):
+  22/26 silently scored, 9 harmful (upper90 drop ≥ 0.3 °C, upper90
+  below the mean, non-finite, or upper80 > upper90), 4 unnamed
+  crashes. Worst: negated cheap intercept read upper90 24.70 °C,
+  negative regime q90 put the bound below the mean (31.40 < 32.12),
+  truncated coefficients dropped upper90 to 30.70 °C, and a missing
+  `cheap_wind` variant silently fell back to `cheap`. The whole
+  artifact is now validated by field name (`ModelContractError`, CLI
+  exit 3) — exact variant/key sets, exact coefficient lengths
+  (190/253), finite coefficients, quantiles ≥ 0 with q90 ≥ q80 in
+  global and regime tables, envelope bounds, provenance strings — plus
+  an embedded sha256 over the canonical artifact that catches
+  schema-valid-but-wrong values. Fixed path refuses 26/26 (schema 22 +
+  checksum 4; neither claimed to do the other's job). Estimate results,
+  the audit record, `model-info`, and the HTML sheet now carry the
+  model fingerprint (`a66310242ed22549…`). Model values unchanged —
+  only the `sha256` field was added to `model.json`, verified against
+  the 0.3.0 copy; clean estimates identical; headline metrics
+  unchanged, not re-run. Evidence: `docs/artifact-integrity.json`,
+  rerun `scripts/artifact_integrity_benchmark.py`.
+
 ## [0.3.0] - 2026-12-25
 ### Fixed
 - Hour-identity contract: duplicate hours, multi-date CSVs, sub-hourly

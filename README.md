@@ -63,6 +63,43 @@ that trade-off is stated, not spun.
 ![Policy backtest vs fixed-clock bans](docs/screenshots/03-policy-backtest.png)
 ![Safety-floored conformal bound coverage, global vs regime-only vs floored](docs/screenshots/04-conformal-bound.png)
 ![Hour-identity contract: cooler duplicate of hottest hour refused (0.3.0)](docs/screenshots/05-hour-identity.png)
+![Artifact contract: 26 corrupted-model mutations refused by name (0.4.0)](docs/screenshots/06-artifact-contract.png)
+
+## 0.4.0 — model artifact contract
+
+A safety bound is only as good as the artifact behind it. Before 0.4.0,
+`load_model()` was a bare `json.load`: a truncated coefficient list was
+silently zip-truncated, conformal quantiles were unchecked (a negative
+regime q90 puts the upper-90 bound **below** the mean), a missing
+`cheap_wind` variant silently fell back to `cheap`, and nothing bound a
+plan to the model that produced it. Measured live on 0.3.0 with 26
+one-field mutations of `model.json`, scored on the Doha example's
+hottest hour (2025-07-30 14:00, 48.3 °C; clean mean/upper90
+32.12/32.85 °C cheap, 32.26/32.50 °C +wind): **22/26 silently scored,
+9 harmful** (upper90 drop ≥ 0.3 °C, upper90 below the mean, non-finite,
+or upper80 > upper90), **4 unnamed crashes**. Worst cases: negated
+cheap intercept → upper90 24.70 °C; negative regime q90 → upper90
+31.40 °C, below the 32.12 °C mean; truncated coefficients → 30.70 °C;
+schema-valid coefficient tamper → 30.44 °C. Declared non-harmful
+silences include the missing-regime-table fallback to global quantiles
+(upper90 32.81 °C, −0.04) and a negative *global* q90 having no effect
+while the regime table is present.
+
+0.4.0 validates the whole artifact by field name before any estimate
+(`ModelContractError`, CLI exit 3): exact variant/key sets, exact
+coefficient lengths (190/253), finite coefficients, quantiles ≥ 0 with
+q90 ≥ q80 (global and per-regime), envelope bounds, provenance strings,
+no unknown keys — plus an embedded sha256 over the canonical artifact
+for schema-valid-but-wrong values. The fixed path refuses **26/26**
+(schema 22 + checksum 4; neither claimed to do the other's job).
+Estimate results, the audit JSON, `model-info`, and the HTML sheet now
+carry the model fingerprint (`a66310242ed22549…`). Model values are
+unchanged — only the `sha256` field was added, verified against the
+0.3.0 artifact; clean estimates are identical and headline metrics are
+unchanged (not re-run). Evidence: [`docs/artifact-integrity.json`](docs/artifact-integrity.json),
+rerun `scripts/artifact_integrity_benchmark.py` (legacy column is a
+labelled reproduction of the 0.3.0 scoring path, matched to the live
+pre-fix measurement).
 
 ## Quick start
 
@@ -125,7 +162,7 @@ revenue model; no customers or revenue are claimed. See the market doc.
 ## Development
 
 ```bash
-python -m unittest discover -s tests -v   # 24 offline tests, no network
+python -m unittest discover -s tests -v   # 35 offline tests, no network
 ```
 
 CI runs Python 3.10–3.12 plus estimate/plan/model-info smoke tests.

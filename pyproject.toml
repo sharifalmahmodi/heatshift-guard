@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "heatshift-guard"
-version = "0.3.0"
+version = "0.4.0"
 description = "Offline occupational heat-stress shift planner: cheap-input WBGT estimation with conformal safety bounds and a work/rest optimizer (English + Arabic RTL reports)."
 readme = "README.md"
 license = { text = "MIT" }
