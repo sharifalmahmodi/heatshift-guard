@@ -70,8 +70,15 @@ def acclimatization_cap(day_number, new_worker=True):
     20%/day; returning workers ramp 50/60/80/100% over 4 days. day_number is
     1-based; values past the ramp return 1.0.
     """
-    if day_number is None or day_number < 1:
+    if day_number is None:
         return 1.0
+    if isinstance(day_number, bool) or not isinstance(day_number, int) \
+            or day_number < 1:
+        raise ValueError(
+            f"acclim_day must be None or an integer >= 1 (1-based ramp "
+            f"day), got {day_number!r}")
+    if not isinstance(new_worker, bool):
+        raise ValueError(f"new_worker must be true or false, got {new_worker!r}")
     if new_worker:
         return min(1.0, 0.20 * day_number)
     ramp = [0.50, 0.60, 0.80, 1.00]

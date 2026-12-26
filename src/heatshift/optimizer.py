@@ -12,6 +12,7 @@ adjustment), never the mean estimate. Constraints, in order:
 from __future__ import annotations
 
 import math
+from datetime import date as _date
 
 from .policy import CLOTHING, JURISDICTIONS, WORKLOAD_EXAMPLES, acclimatization_cap, allowed_fraction, hydration_litres, in_ban
 
@@ -24,7 +25,18 @@ _BOUND_KEYS = {"mean": "wbgt_mean_c", "upper80": "wbgt_upper80_c",
                "upper90": "wbgt_upper90_c"}
 
 
-def _validate(hours, workload, clothing, jurisdiction, span_hours, bound):
+def _whole_hour(value, field):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value) or value != int(value) \
+            or not 0 <= value <= 24:
+        raise InputContractError(
+            f"{field} must be a whole hour in [0, 24], got {value!r}")
+    return int(value)
+
+
+def _validate(hours, workload, clothing, jurisdiction, span_hours, bound,
+              acclimatized, acclim_day, new_worker, month, day,
+              earliest_start, latest_end):
     if workload not in WORKLOAD_EXAMPLES:
         raise InputContractError(f"unknown workload {workload!r}")
     if clothing not in CLOTHING:
@@ -36,6 +48,42 @@ def _validate(hours, workload, clothing, jurisdiction, span_hours, bound):
     if isinstance(span_hours, bool) or not isinstance(span_hours, int) \
             or not 1 <= span_hours <= 24:
         raise InputContractError(f"span_hours must be an integer in [1, 24], got {span_hours!r}")
+    for field, value in (("acclimatized", acclimatized),
+                         ("new_worker", new_worker)):
+        if not isinstance(value, bool):
+            raise InputContractError(
+                f"{field} must be true or false, got {value!r} "
+                f"(a truthy string like 'false' would silently select "
+                f"the less protective branch)")
+    if acclim_day is not None and (isinstance(acclim_day, bool)
+                                   or not isinstance(acclim_day, int)
+                                   or acclim_day < 1):
+        raise InputContractError(
+            f"acclim_day must be None or an integer >= 1 (1-based ramp "
+            f"day), got {acclim_day!r} (day 0 or negative previously "
+            f"removed the acclimatization ramp entirely)")
+    for field, value in (("month", month), ("day", day)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise InputContractError(
+                f"{field} must be an integer, got {value!r}")
+    try:
+        _date(2024, month, day)  # leap year: Feb 29 is a real plan date
+    except ValueError:
+        raise InputContractError(
+            f"month/day must form a real calendar date, got "
+            f"month={month!r} day={day!r} (an invalid month previously "
+            f"disabled jurisdiction fixed-clock bans)") from None
+    lo = _whole_hour(earliest_start, "earliest_start")
+    hi = _whole_hour(latest_end, "latest_end")
+    if hi - lo < span_hours:
+        raise InputContractError(
+            f"earliest_start/latest_end window [{lo}, {hi}] cannot fit "
+            f"span_hours={span_hours}; widen the window or shorten the span")
+    if not isinstance(hours, (list, tuple)) or not hours:
+        raise InputContractError(
+            f"hours must be a non-empty list of hourly readings, "
+            f"got {type(hours).__name__} (empty input previously "
+            f"produced a zero-work plan sheet)")
     key = _BOUND_KEYS[bound]
     seen = set()
     for h in hours:
@@ -61,7 +109,9 @@ def plan_day(hours, *, workload="moderate", acclimatized=True, clothing="work_cl
     """hours: list of dicts with hour (float), wbgt_mean_c, wbgt_upper80/90_c.
     Returns the best plan dict. Hours need not be contiguous in the input;
     missing hours inside a span are treated as no-work (unknown = unsafe)."""
-    _validate(hours, workload, clothing, jurisdiction, span_hours, bound)
+    _validate(hours, workload, clothing, jurisdiction, span_hours, bound,
+              acclimatized, acclim_day, new_worker, month, day,
+              earliest_start, latest_end)
     by_hour = {int(h["hour"]): h for h in hours}
     key = _BOUND_KEYS[bound]
     cloth = CLOTHING[clothing]
