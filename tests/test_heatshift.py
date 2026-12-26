@@ -201,5 +201,43 @@ class HourIdentityContract(unittest.TestCase):
             estimate_wbgt(42, 38, 13, 196, 25.28, wind_ms=-1.0)
 
 
+
+class PlanParameterContract(unittest.TestCase):
+    # 0.5.0: schedule parameters refused by name (docs/plan-parameter.json).
+    # Under 0.4.0 acclim_day=0 removed the ramp, month=13 disabled the
+    # Qatar ban, and acclimatized="false" selected acclimatized limits.
+    def test_invalid_schedule_parameters_refused(self):
+        for kw in ({"acclim_day": 0}, {"acclim_day": -1},
+                   {"acclim_day": 2.5}, {"acclim_day": True},
+                   {"month": 13}, {"month": 0}, {"day": 32},
+                   {"month": 2, "day": 30}, {"earliest_start": -1},
+                   {"earliest_start": 4.9}, {"latest_end": 25},
+                   {"earliest_start": 20, "latest_end": 22},
+                   {"acclimatized": "false"}, {"new_worker": "false"}):
+            args = {"month": 7, "day": 15}
+            args.update(kw)
+            with self.assertRaises(ValueError, msg=str(kw)):
+                plan_day(fake_hours(), **args)
+
+    def test_empty_hours_refused_and_valid_edges_accepted(self):
+        with self.assertRaises(ValueError):
+            plan_day([], month=7, day=15)
+        with self.assertRaises(ValueError):
+            plan_day(None, month=7, day=15)
+        self.assertGreater(
+            plan_day(fake_hours(), month=2, day=29)["work_minutes"], 0)
+        self.assertGreater(plan_day(
+            fake_hours(), acclim_day=30, month=7, day=15)["work_minutes"], 0)
+        self.assertGreater(plan_day(
+            fake_hours(), earliest_start=0, latest_end=24,
+            month=7, day=15)["work_minutes"], 0)
+
+    def test_acclimatization_cap_refuses_invalid_day(self):
+        for bad in (0, -1, 2.5, True, "1"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                acclimatization_cap(bad, True)
+        self.assertEqual(acclimatization_cap(None, True), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
