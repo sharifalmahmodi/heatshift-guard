@@ -64,6 +64,7 @@ that trade-off is stated, not spun.
 ![Safety-floored conformal bound coverage, global vs regime-only vs floored](docs/screenshots/04-conformal-bound.png)
 ![Hour-identity contract: cooler duplicate of hottest hour refused (0.3.0)](docs/screenshots/05-hour-identity.png)
 ![Artifact contract: 26 corrupted-model mutations refused by name (0.4.0)](docs/screenshots/06-artifact-contract.png)
+![Plan-parameter contract: 28 invalid schedule values refused by name (0.5.0)](docs/screenshots/07-plan-parameter.png)
 
 ## 0.4.0 — model artifact contract
 
@@ -100,6 +101,37 @@ unchanged (not re-run). Evidence: [`docs/artifact-integrity.json`](docs/artifact
 rerun `scripts/artifact_integrity_benchmark.py` (legacy column is a
 labelled reproduction of the 0.3.0 scoring path, matched to the live
 pre-fix measurement).
+
+## 0.5.0 — plan-parameter contract
+
+Hour identity (0.3.0) and the model artifact (0.4.0) were validated;
+the schedule parameters were not. Measured live on unmodified 0.4.0
+with 28 invalid values (Doha example day plus a mild 26 °C upper-90
+day where the ban and ramp are the only blockers): **21/28 silently
+accepted, 12 harmful, 6 unnamed crashes**. Worst: `acclim_day=0`
+removed the acclimatization ramp entirely (615 work minutes on the
+mild day vs 132 on ramp day 1), `month=13` disabled Qatar's
+fixed-clock ban (285 work minutes scheduled in midday ban slots),
+`acclimatized="false"` — a truthy string — selected the acclimatized
+limits (615 vs 495 minutes), `earliest_start=-1` stretched the Doha
+plan to 465 work minutes from midnight (clean 255), and empty
+`hours` produced a zero-work plan sheet instead of a refusal.
+
+0.5.0 validates every schedule parameter by field name
+(`InputContractError`, CLI exit 3): `acclim_day` is `None` or an
+integer ≥ 1 (also enforced in `acclimatization_cap` itself),
+month/day must form a real calendar date (Feb 29 stays valid),
+`earliest_start`/`latest_end` are whole hours in [0, 24] forming a
+window that fits the span, `acclimatized`/`new_worker` must be real
+booleans, and `hours` must be a non-empty list. The fixed path
+refuses **28/28**; clean controls are unchanged (Doha/Qatar 255 work
+minutes, span 04:00–22:00; mild day 615). Headline MAE/coverage/
+backtest are unchanged (declared, not re-run). Declared residuals:
+unknown extra keys in hour dicts are still ignored, and `estimate()`
+physical ranges are a separate contract. Evidence:
+[`docs/plan-parameter.json`](docs/plan-parameter.json), rerun
+`scripts/plan_parameter_benchmark.py` (legacy outcomes were measured
+live pre-fix and are recorded in the script, not re-run).
 
 ## Quick start
 
@@ -162,7 +194,7 @@ revenue model; no customers or revenue are claimed. See the market doc.
 ## Development
 
 ```bash
-python -m unittest discover -s tests -v   # 35 offline tests, no network
+python -m unittest discover -s tests -v   # 38 offline tests, no network
 ```
 
 CI runs Python 3.10–3.12 plus estimate/plan/model-info smoke tests.

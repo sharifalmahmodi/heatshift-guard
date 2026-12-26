@@ -4,6 +4,26 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
+## [0.5.0] - 2026-12-26
+### Fixed
+- Plan-parameter contract: schedule parameters were trusted while hour
+  identity (0.3.0) and the model artifact (0.4.0) were validated.
+  Measured live on 0.4.0 with 28 invalid values (Doha example + mild
+  26 °C upper-90 day, Qatar rules): 21/28 silently accepted, 12
+  harmful, 6 unnamed crashes. Worst: `acclim_day=0` removed the
+  acclimatization ramp (615 vs 132 work minutes), `month=13` disabled
+  the Qatar fixed-clock ban (285 work minutes in midday ban slots),
+  `acclimatized="false"` selected acclimatized limits (615 vs 495),
+  `earliest_start=-1` stretched Doha to 465 work minutes (clean 255),
+  empty `hours` produced a zero-work sheet. All schedule parameters
+  are now validated by field name (`InputContractError`, CLI exit 3):
+  acclim_day None or int >= 1 (also in `acclimatization_cap`), real
+  calendar month/day (Feb 29 valid), whole-hour feasible
+  earliest/latest window, real booleans, non-empty hours list.
+  Fixed path refuses 28/28; clean controls identical; headline
+  metrics unchanged, not re-run. Evidence: `docs/plan-parameter.json`,
+  rerun `scripts/plan_parameter_benchmark.py`.
+
 ## [0.4.0] - 2026-12-25
 ### Fixed
 - Model artifact contract: `load_model()` was a bare `json.load` and
