@@ -1,24 +1,34 @@
-name: HeatShift Guard audit
-description: Fail CI when a planned shift contains stop-work heat hours.
+name: HeatShift Guard audit / heat-safety gate
+description: Fail CI on stop-work heat hours, or when a candidate scenario weakens heat protection vs a baseline.
 inputs:
   csv:
-    description: Hourly CSV with time,temp_c,rh_pct[,wind_ms]
-    required: true
+    description: Hourly CSV with time,temp_c,rh_pct[,wind_ms] (audit mode)
+    required: false
   lat:
-    description: Site latitude
-    required: true
+    description: Site latitude (audit mode)
+    required: false
   jurisdiction:
     description: generic | qatar | uae | saudi
     default: generic
   workload:
     description: light | moderate | heavy | very_heavy
     default: moderate
+  baseline:
+    description: Baseline scenario JSON (gate mode; with candidate)
+    required: false
+  candidate:
+    description: Candidate scenario JSON (gate mode; with baseline)
+    required: false
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
         pip install "${{ github.action_path }}"
-        heatshift audit "${{ inputs.csv }}" --lat "${{ inputs.lat }}" \
-          --jurisdiction "${{ inputs.jurisdiction }}" --workload "${{ inputs.workload }}" \
-          --html heatshift-plan.html --json heatshift-plan.json
+        if [ -n "${{ inputs.baseline }}" ]; then
+          heatshift gate --baseline "${{ inputs.baseline }}" --candidate "${{ inputs.candidate }}"
+        else
+          heatshift audit "${{ inputs.csv }}" --lat "${{ inputs.lat }}" \
+            --jurisdiction "${{ inputs.jurisdiction }}" --workload "${{ inputs.workload }}" \
+            --html heatshift-plan.html --json heatshift-plan.json
+        fi

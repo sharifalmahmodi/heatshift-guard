@@ -65,6 +65,32 @@ that trade-off is stated, not spun.
 ![Hour-identity contract: cooler duplicate of hottest hour refused (0.3.0)](docs/screenshots/05-hour-identity.png)
 ![Artifact contract: 26 corrupted-model mutations refused by name (0.4.0)](docs/screenshots/06-artifact-contract.png)
 ![Plan-parameter contract: 28 invalid schedule values refused by name (0.5.0)](docs/screenshots/07-plan-parameter.png)
+![CI heat-safety gate: weakened bound/workload/jurisdiction fails by name (0.6.0)](docs/screenshots/08-ci-gate.png)
+
+## 0.6.0 — CI heat-safety gate
+
+The single-plan `audit` cannot see a *config* regression. Measured live on
+0.5.0 with the Doha example: weakening bound `upper90->mean`, workload
+`moderate->light` and jurisdiction `qatar->generic` raised planned work
+255->465 minutes, erased stop-work hours [16,17,18,19], and `audit` still
+exited 0 — the danger was defined away, not removed. `heatshift gate
+--baseline --candidate` plans both scenarios (JSON: identical `hours`,
+plan `params` may differ) and exits 1 naming each protective weakening
+(bound, workload, acclimatization, clothing, jurisdiction, ramp) plus
+exposure/peak/stop-hour regressions beyond thresholds
+(`--max-exposure-increase-pct 2`, `--max-peak-increase-c 0.5`,
+`--max-stop-hours-increase 0`; `--allow-protective-change` opts out of the
+named-weakening check, `--format json` for machines); refusals exit 3 by
+name (different hours/day, unknown params, missing file). On the shipped
+fixtures (`examples/ci-gate/`, hours estimated from the real Doha example
+day): identical passes (exit 0); regressed fails (exit 1) with three named
+weakenings and heat exposure 443.4->1548.5 degree-min (+249.2%). The
+composite action gains gate mode (`baseline:`/`candidate:` inputs, audit
+mode unchanged) and CI runs the shipped action on the passing pair and
+asserts the regressed pair exits 1. Residual, declared: a policy gate over
+one day scenario; thresholds are the operator's choice. Headline metrics
+unchanged, not re-run. Evidence: [`docs/ci-gate.json`](docs/ci-gate.json),
+rerun `scripts/ci_gate_benchmark.py`.
 
 ## 0.4.0 — model artifact contract
 

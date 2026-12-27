@@ -4,6 +4,17 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
+## [0.6.0] - 2026-12-27
+### Added
+- CI heat-safety gate: `heatshift gate --baseline --candidate` plans both
+  scenarios on identical hours and exits 1 naming protective weakenings
+  (bound/workload/acclimatization/clothing/jurisdiction/ramp) and
+  exposure/peak/stop-hour regressions; refusals exit 3 by name. Measured
+  live on 0.5.0: weakening bound/workload/jurisdiction on the Doha example
+  raised work 255->465 min, erased stop hours, audit still exited 0.
+  Composite action gate mode + CI heat-gate job. Evidence:
+  `docs/ci-gate.json`, rerun `scripts/ci_gate_benchmark.py`.
+
 ## [0.5.0] - 2026-12-26
 ### Fixed
 - Plan-parameter contract: schedule parameters were trusted while hour
