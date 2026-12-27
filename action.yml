@@ -1,5 +1,9 @@
 name: HeatShift Guard audit / heat-safety gate
-description: Fail CI on stop-work heat hours, or when a candidate scenario weakens heat protection vs a baseline.
+description: "Fail CI on stop-work heat hours, or when a candidate scenario weakens heat protection vs a baseline."
+author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
+branding:
+  icon: sun
+  color: orange
 inputs:
   csv:
     description: Hourly CSV with time,temp_c,rh_pct[,wind_ms] (audit mode)
