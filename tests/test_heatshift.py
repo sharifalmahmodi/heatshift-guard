@@ -239,5 +239,38 @@ class PlanParameterContract(unittest.TestCase):
         self.assertEqual(acclimatization_cap(None, True), 1.0)
 
 
+
+
+class TestGate(unittest.TestCase):
+    def _scenario(self, **params):
+        hours = [{"hour": h, "wbgt_mean_c": 30.0, "wbgt_upper80_c": 30.4,
+                  "wbgt_upper90_c": 30.8} for h in range(24)]
+        base = {"workload": "moderate", "acclimatized": True,
+                "clothing": "work_clothes", "jurisdiction": "qatar",
+                "span_hours": 11, "acclim_day": None, "new_worker": True,
+                "month": 7, "day": 30, "bound": "upper90",
+                "earliest_start": 4.0, "latest_end": 22.0}
+        return hours, {**base, **params}
+
+    def test_gate_passes_identical_and_fails_weakened(self):
+        from heatshift.gate import compare_scenarios
+        bh, bp = self._scenario()
+        self.assertTrue(compare_scenarios(bh, bp, bh, bp)["passed"])
+        ch, cp = self._scenario(bound="mean", workload="light",
+                                jurisdiction="generic")
+        result = compare_scenarios(bh, bp, ch, cp)
+        self.assertFalse(result["passed"])
+        self.assertTrue(any("bound weakened" in v for v in result["violations"]))
+
+    def test_gate_refuses_different_hours(self):
+        from heatshift.gate import compare_scenarios
+        from heatshift.optimizer import InputContractError
+        bh, bp = self._scenario()
+        ch = [dict(h) for h in bh]
+        ch[14]["wbgt_upper90_c"] = 20.0  # cooler duplicate-day trick
+        with self.assertRaises(InputContractError):
+            compare_scenarios(bh, bp, ch, bp)
+
+
 if __name__ == "__main__":
     unittest.main()
