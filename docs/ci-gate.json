@@ -1,0 +1,9 @@
+{
+  "passing_exit": 0,
+  "passing": "heatshift gate: work 255->255 min, exposure 443.4->443.4 degree-min, peak 32.2->32.2C, stop hours [16, 17, 18, 19]->[16, 17, 18, 19]\nGATE PASS",
+  "regressed_exit": 1,
+  "regressed": "heatshift gate: work 255->465 min, exposure 443.4->1548.5 degree-min, peak 32.2->31.96C, stop hours [16, 17, 18, 19]->[]\n  VIOLATION: protective change: bound weakened upper90->mean (planning against a lower WBGT estimate)\n  VIOLATION: protective change: workload lightened moderate->light\n  VIOLATION: protective change: jurisdiction weakened qatar->generic\n  VIOLATION: heat exposure 443.4->1548.5 degree-min (+249.2% > 2.0%)\nGATE FAIL",
+  "missing_exit": 3,
+  "missing": "heatshift: refused: scenario file not found: nope.json",
+  "legacy_0_5_0": "gate invalid choice exit 2; weakened plan/audit exit 0, work 255->465 min, stop hours [16,17,18,19]->[] (measured live)"
+}
