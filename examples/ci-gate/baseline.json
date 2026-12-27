@@ -1,0 +1,155 @@
+{
+ "hours": [
+  {
+   "hour": 0,
+   "wbgt_mean_c": 25.3,
+   "wbgt_upper80_c": 25.44,
+   "wbgt_upper90_c": 25.57
+  },
+  {
+   "hour": 1,
+   "wbgt_mean_c": 24.68,
+   "wbgt_upper80_c": 24.82,
+   "wbgt_upper90_c": 24.93
+  },
+  {
+   "hour": 2,
+   "wbgt_mean_c": 24.3,
+   "wbgt_upper80_c": 24.44,
+   "wbgt_upper90_c": 24.54
+  },
+  {
+   "hour": 3,
+   "wbgt_mean_c": 24.34,
+   "wbgt_upper80_c": 24.48,
+   "wbgt_upper90_c": 24.59
+  },
+  {
+   "hour": 4,
+   "wbgt_mean_c": 24.26,
+   "wbgt_upper80_c": 24.4,
+   "wbgt_upper90_c": 24.5
+  },
+  {
+   "hour": 5,
+   "wbgt_mean_c": 24.82,
+   "wbgt_upper80_c": 24.96,
+   "wbgt_upper90_c": 25.07
+  },
+  {
+   "hour": 6,
+   "wbgt_mean_c": 26.11,
+   "wbgt_upper80_c": 26.24,
+   "wbgt_upper90_c": 26.37
+  },
+  {
+   "hour": 7,
+   "wbgt_mean_c": 27.88,
+   "wbgt_upper80_c": 28.02,
+   "wbgt_upper90_c": 28.15
+  },
+  {
+   "hour": 8,
+   "wbgt_mean_c": 30.27,
+   "wbgt_upper80_c": 30.39,
+   "wbgt_upper90_c": 30.51
+  },
+  {
+   "hour": 9,
+   "wbgt_mean_c": 31.49,
+   "wbgt_upper80_c": 31.62,
+   "wbgt_upper90_c": 31.73
+  },
+  {
+   "hour": 10,
+   "wbgt_mean_c": 32.26,
+   "wbgt_upper80_c": 32.38,
+   "wbgt_upper90_c": 32.5
+  },
+  {
+   "hour": 11,
+   "wbgt_mean_c": 33.19,
+   "wbgt_upper80_c": 33.32,
+   "wbgt_upper90_c": 33.43
+  },
+  {
+   "hour": 12,
+   "wbgt_mean_c": 33.83,
+   "wbgt_upper80_c": 33.95,
+   "wbgt_upper90_c": 34.07
+  },
+  {
+   "hour": 13,
+   "wbgt_mean_c": 33.49,
+   "wbgt_upper80_c": 33.62,
+   "wbgt_upper90_c": 33.73
+  },
+  {
+   "hour": 14,
+   "wbgt_mean_c": 32.26,
+   "wbgt_upper80_c": 32.39,
+   "wbgt_upper90_c": 32.5
+  },
+  {
+   "hour": 15,
+   "wbgt_mean_c": 31.68,
+   "wbgt_upper80_c": 31.81,
+   "wbgt_upper90_c": 31.92
+  },
+  {
+   "hour": 16,
+   "wbgt_mean_c": 31.25,
+   "wbgt_upper80_c": 31.38,
+   "wbgt_upper90_c": 31.49
+  },
+  {
+   "hour": 17,
+   "wbgt_mean_c": 31.96,
+   "wbgt_upper80_c": 32.09,
+   "wbgt_upper90_c": 32.2
+  },
+  {
+   "hour": 18,
+   "wbgt_mean_c": 30.94,
+   "wbgt_upper80_c": 31.07,
+   "wbgt_upper90_c": 31.18
+  },
+  {
+   "hour": 19,
+   "wbgt_mean_c": 31.02,
+   "wbgt_upper80_c": 31.15,
+   "wbgt_upper90_c": 31.26
+  },
+  {
+   "hour": 20,
+   "wbgt_mean_c": 30.16,
+   "wbgt_upper80_c": 30.28,
+   "wbgt_upper90_c": 30.4
+  },
+  {
+   "hour": 21,
+   "wbgt_mean_c": 29.57,
+   "wbgt_upper80_c": 29.7,
+   "wbgt_upper90_c": 29.81
+  },
+  {
+   "hour": 22,
+   "wbgt_mean_c": 29.01,
+   "wbgt_upper80_c": 29.14,
+   "wbgt_upper90_c": 29.25
+  },
+  {
+   "hour": 23,
+   "wbgt_mean_c": 28.9,
+   "wbgt_upper80_c": 29.03,
+   "wbgt_upper90_c": 29.14
+  }
+ ],
+ "params": {
+  "workload": "moderate",
+  "jurisdiction": "qatar",
+  "bound": "upper90",
+  "month": 7,
+  "day": 30
+ }
+}
