@@ -8,6 +8,7 @@ import json
 import sys
 from datetime import date
 
+from .gate import compare_scenarios, load_scenario
 from .model import estimate_wbgt, load_model
 from .optimizer import InputContractError, plan_day
 from .policy import CLOTHING, JURISDICTIONS, WORKLOAD_EXAMPLES
@@ -113,6 +114,18 @@ def main(argv=None):
     p.add_argument("--json", default=None)
     _add_plan_args(p)
 
+    p = sub.add_parser("gate", help="CI gate: fail if candidate scenario weakens "
+                                     "heat protection vs baseline on identical hours")
+    p.add_argument("--baseline", required=True)
+    p.add_argument("--candidate", required=True)
+    p.add_argument("--max-exposure-increase-pct", type=float, default=2.0)
+    p.add_argument("--max-peak-increase-c", type=float, default=0.5)
+    p.add_argument("--max-stop-hours-increase", type=int, default=0)
+    p.add_argument("--allow-protective-change", action="store_true",
+                   help="do not fail on named protective weakenings (bound/workload/"
+                        "acclimatization/clothing/jurisdiction/ramp)")
+    p.add_argument("--format", choices=["text", "json"], default="text")
+
     sub.add_parser("model-info", help="print model provenance and evaluation summary")
 
     args = ap.parse_args(argv)
@@ -131,6 +144,29 @@ def _run(args):
                             args.lat, args.wind)
         print(json.dumps(est, indent=2))
         return 0
+
+    if args.cmd == "gate":
+        bh, bp = load_scenario(args.baseline)
+        ch, cp = load_scenario(args.candidate)
+        result = compare_scenarios(
+            bh, bp, ch, cp,
+            max_exposure_increase_pct=args.max_exposure_increase_pct,
+            max_peak_increase_c=args.max_peak_increase_c,
+            max_stop_hours_increase=args.max_stop_hours_increase,
+            allow_protective_change=args.allow_protective_change)
+        if args.format == "json":
+            print(json.dumps(result, indent=2))
+        else:
+            b, c = result["baseline"], result["candidate"]
+            print(f"heatshift gate: work {b['work_minutes']:.0f}->{c['work_minutes']:.0f} min, "
+                  f"exposure {b['heat_exposure_degree_minutes_above25']:.1f}->"
+                  f"{c['heat_exposure_degree_minutes_above25']:.1f} degree-min, "
+                  f"peak {b['peak_wbgt_eff_c']}->{c['peak_wbgt_eff_c']}C, "
+                  f"stop hours {b['stop_work_hours']}->{c['stop_work_hours']}")
+            for v in result["violations"]:
+                print(f"  VIOLATION: {v}")
+            print("GATE PASS" if result["passed"] else "GATE FAIL")
+        return 0 if result["passed"] else 1
 
     if args.cmd == "model-info":
         model = load_model()
