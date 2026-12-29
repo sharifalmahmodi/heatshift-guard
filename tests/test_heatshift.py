@@ -271,6 +271,81 @@ class TestGate(unittest.TestCase):
         with self.assertRaises(InputContractError):
             compare_scenarios(bh, bp, ch, bp)
 
+    def _mild_scenario(self, **params):
+        # Constant mild WBGT: exposure 0 both sides, so only the named
+        # protective-weakening check can catch a ramp change (0.7.0).
+        hours = [{"hour": h, "wbgt_mean_c": 24.0, "wbgt_upper80_c": 24.2,
+                  "wbgt_upper90_c": 24.4} for h in range(24)]
+        base = {"workload": "moderate", "acclimatized": True,
+                "clothing": "work_clothes", "jurisdiction": "generic",
+                "span_hours": 11, "acclim_day": 1, "new_worker": True,
+                "month": 7, "day": 30, "bound": "upper90",
+                "earliest_start": 4.0, "latest_end": 22.0}
+        return hours, {**base, **params}
+
+    def test_gate_names_ramp_cap_weakenings(self):
+        from heatshift.gate import compare_scenarios
+        bh, bp = self._mild_scenario()
+        for cand in ({"acclim_day": 5}, {"new_worker": False},
+                     {"acclim_day": 2}):
+            ch, cp = self._mild_scenario(**cand)
+            result = compare_scenarios(bh, bp, ch, cp)
+            self.assertFalse(result["passed"], cand)
+            self.assertTrue(any("acclimatization ramp weakened" in v
+                                for v in result["violations"]), cand)
+            self.assertGreater(result["candidate"]["work_minutes"],
+                               result["baseline"]["work_minutes"])
+        # Controls: identical passes; strengthening (day 5->1) passes.
+        self.assertTrue(compare_scenarios(bh, bp, bh, bp)["passed"])
+        sh, sp = self._mild_scenario(acclim_day=5)
+        self.assertTrue(compare_scenarios(sh, sp, bh, bp)["passed"])
+
+    def test_gate_refuses_invalid_thresholds_by_name(self):
+        from heatshift.gate import compare_scenarios
+        from heatshift.optimizer import InputContractError
+        bh, bp = self._scenario()
+        nan, inf = float("nan"), float("inf")
+        for field, value in (
+                ("max_exposure_increase_pct", nan),
+                ("max_exposure_increase_pct", inf),
+                ("max_exposure_increase_pct", -1.0),
+                ("max_exposure_increase_pct", True),
+                ("max_peak_increase_c", nan),
+                ("max_peak_increase_c", "0.5"),
+                ("max_stop_hours_increase", 1.5),
+                ("max_stop_hours_increase", -1),
+                ("allow_protective_change", "false"),
+                ("allow_protective_change", 1)):
+            with self.assertRaises(InputContractError) as ctx:
+                compare_scenarios(bh, bp, bh, bp, **{field: value})
+            self.assertIn(field, str(ctx.exception))
+        # Control: large finite thresholds + explicit allow still work.
+        self.assertTrue(compare_scenarios(
+            bh, bp, bh, bp, max_exposure_increase_pct=10000.0,
+            max_peak_increase_c=100.0, max_stop_hours_increase=24,
+            allow_protective_change=True)["passed"])
+
+    def test_gate_fails_exposure_increase_from_zero_baseline(self):
+        from heatshift.gate import compare_scenarios
+        hours = []
+        for h in range(24):
+            upper90 = 24.9 if h < 18 else 25.4
+            hours.append({"hour": h, "wbgt_mean_c": upper90 - 0.4,
+                          "wbgt_upper80_c": upper90 - 0.2,
+                          "wbgt_upper90_c": upper90})
+        _, bp = self._mild_scenario(acclim_day=None, earliest_start=4.0,
+                                    latest_end=15.0)
+        _, cp = self._mild_scenario(acclim_day=None, earliest_start=12.0,
+                                    latest_end=23.0)
+        result = compare_scenarios(hours, bp, hours, cp)
+        self.assertEqual(
+            result["baseline"]["heat_exposure_degree_minutes_above25"], 0.0)
+        self.assertGreater(
+            result["candidate"]["heat_exposure_degree_minutes_above25"], 0.0)
+        self.assertFalse(result["passed"])
+        self.assertTrue(any("zero baseline" in v
+                            for v in result["violations"]))
+
 
 if __name__ == "__main__":
     unittest.main()
