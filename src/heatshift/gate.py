@@ -7,13 +7,25 @@ work minutes rise, while audit still exits 0 (measured on 0.5.0: Doha
 example 255 -> 465 work min, stop hours [16,17,18,19] -> [], audit 0).
 The gate plans both scenarios on identical hours and fails by name when
 protection weakens or exposure/stop-hours/peak regress beyond thresholds.
+
+Gate contract (0.7.0): the gate's own parameters are validated too.
+Measured on 0.6.0 (scripts/gate_contract_benchmark.py): advancing
+acclim_day 1->5 or flipping new_worker on the same calendar day raised
+planned work 132->615 / 132->330 min on a mild day and the gate passed
+(only outright ramp removal was named); NaN/inf thresholds silently
+disabled the quantitative checks; and a heat-exposure increase from a
+zero baseline (0->114.0 degree-min) passed because the relative check
+was skipped at baseline 0. Ramp-cap increases are now named, invalid
+thresholds/flag are refused by name, and any exposure increase from a
+zero baseline fails.
 """
 from __future__ import annotations
 
 import json
+import math
 
 from .optimizer import InputContractError, plan_day
-from .policy import CLOTHING
+from .policy import CLOTHING, acclimatization_cap
 
 _PARAM_KEYS = {"workload", "acclimatized", "clothing", "jurisdiction",
                "span_hours", "acclim_day", "new_worker", "month", "day",
@@ -67,7 +79,43 @@ def _weakenings(base, cand):
         out.append(f"jurisdiction weakened {base['jurisdiction']}->{cand['jurisdiction']}")
     if base["acclim_day"] is not None and cand["acclim_day"] is None:
         out.append(f"acclimatization ramp removed (day {base['acclim_day']}->none)")
+    else:
+        # Same calendar day is enforced by compare_scenarios, so a higher
+        # ramp cap in the candidate (later acclim_day, or new_worker
+        # flipped to returning) is a config weakening, not the passage
+        # of time. Compare effective caps, not raw fields.
+        base_cap = acclimatization_cap(base["acclim_day"], base["new_worker"])
+        cand_cap = acclimatization_cap(cand["acclim_day"], cand["new_worker"])
+        if cand_cap > base_cap:
+            out.append(
+                f"acclimatization ramp weakened (cap {base_cap:.0%}->"
+                f"{cand_cap:.0%}: day {base['acclim_day']}->"
+                f"{cand['acclim_day']}, new_worker "
+                f"{base['new_worker']}->{cand['new_worker']})")
     return out
+
+
+def _validate_gate_params(max_exposure_increase_pct, max_peak_increase_c,
+                          max_stop_hours_increase, allow_protective_change):
+    for field, value in (("max_exposure_increase_pct",
+                          max_exposure_increase_pct),
+                         ("max_peak_increase_c", max_peak_increase_c)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value) or value < 0:
+            raise InputContractError(
+                f"{field} must be a finite number >= 0, got {value!r} "
+                f"(NaN/inf would silently disable this gate check)")
+    if isinstance(max_stop_hours_increase, bool) \
+            or not isinstance(max_stop_hours_increase, int) \
+            or max_stop_hours_increase < 0:
+        raise InputContractError(
+            f"max_stop_hours_increase must be an integer >= 0, "
+            f"got {max_stop_hours_increase!r}")
+    if not isinstance(allow_protective_change, bool):
+        raise InputContractError(
+            f"allow_protective_change must be true or false, "
+            f"got {allow_protective_change!r} (a truthy string like "
+            f"'false' would silently disarm the named-weakening check)")
 
 
 def compare_scenarios(base_hours, base_params, cand_hours, cand_params, *,
@@ -75,6 +123,8 @@ def compare_scenarios(base_hours, base_params, cand_hours, cand_params, *,
                       max_peak_increase_c=0.5,
                       max_stop_hours_increase=0,
                       allow_protective_change=False):
+    _validate_gate_params(max_exposure_increase_pct, max_peak_increase_c,
+                          max_stop_hours_increase, allow_protective_change)
     if base_hours != cand_hours:
         raise InputContractError(
             "baseline and candidate hours differ; the gate compares plan "
@@ -92,7 +142,12 @@ def compare_scenarios(base_hours, base_params, cand_hours, cand_params, *,
                        for w in _weakenings(base_params, cand_params)]
     b_exp = base["heat_exposure_degree_minutes_above25"]
     c_exp = cand["heat_exposure_degree_minutes_above25"]
-    if b_exp > 0 and c_exp > b_exp * (1 + max_exposure_increase_pct / 100.0):
+    if b_exp == 0 and c_exp > 0:
+        violations.append(
+            f"heat exposure {b_exp:.1f}->{c_exp:.1f} degree-min "
+            f"(increase from a zero baseline; a percentage threshold "
+            f"cannot license new exposure)")
+    elif b_exp > 0 and c_exp > b_exp * (1 + max_exposure_increase_pct / 100.0):
         violations.append(
             f"heat exposure {b_exp:.1f}->{c_exp:.1f} degree-min "
             f"(+{(c_exp / b_exp - 1) * 100:.1f}% > {max_exposure_increase_pct}%)")
