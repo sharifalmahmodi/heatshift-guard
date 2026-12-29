@@ -1,0 +1,206 @@
+{
+  "B1_ramp_weakenings": [
+    {
+      "case": "acclim_day 1->5 (new)",
+      "passed": false,
+      "named": true,
+      "work_min": [
+        132.0,
+        615.0
+      ],
+      "exposure": [
+        0.0,
+        0.0
+      ],
+      "violations": [
+        "protective change: acclimatization ramp weakened (cap 20%->100%: day 1->5, new_worker True->True)"
+      ]
+    },
+    {
+      "case": "new_worker true->false (day 1)",
+      "passed": false,
+      "named": true,
+      "work_min": [
+        132.0,
+        330.0
+      ],
+      "exposure": [
+        0.0,
+        0.0
+      ],
+      "violations": [
+        "protective change: acclimatization ramp weakened (cap 20%->50%: day 1->1, new_worker True->False)"
+      ]
+    },
+    {
+      "case": "acclim_day 2->4 (new)",
+      "passed": false,
+      "named": true,
+      "work_min": [
+        264.0,
+        528.0
+      ],
+      "exposure": [
+        0.0,
+        0.0
+      ],
+      "violations": [
+        "protective change: acclimatization ramp weakened (cap 40%->80%: day 2->4, new_worker True->True)"
+      ]
+    },
+    {
+      "case": "acclim_day 1->3 (returning)",
+      "passed": false,
+      "named": true,
+      "work_min": [
+        330.0,
+        528.0
+      ],
+      "exposure": [
+        0.0,
+        0.0
+      ],
+      "violations": [
+        "protective change: acclimatization ramp weakened (cap 50%->80%: day 1->3, new_worker False->False)"
+      ]
+    }
+  ],
+  "B2_invalid_thresholds": [
+    {
+      "field": "max_exposure_increase_pct",
+      "value": "nan",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_exposure_increase_pct",
+      "value": "inf",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_exposure_increase_pct",
+      "value": "-1.0",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_exposure_increase_pct",
+      "value": "True",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_exposure_increase_pct",
+      "value": "'2'",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_peak_increase_c",
+      "value": "nan",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_peak_increase_c",
+      "value": "inf",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_peak_increase_c",
+      "value": "-0.5",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_peak_increase_c",
+      "value": "False",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_peak_increase_c",
+      "value": "'0.5'",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_stop_hours_increase",
+      "value": "-1",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_stop_hours_increase",
+      "value": "1.5",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_stop_hours_increase",
+      "value": "True",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_stop_hours_increase",
+      "value": "'0'",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "max_stop_hours_increase",
+      "value": "nan",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "allow_protective_change",
+      "value": "'false'",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "allow_protective_change",
+      "value": "1",
+      "outcome": "refused_by_name"
+    },
+    {
+      "field": "allow_protective_change",
+      "value": "None",
+      "outcome": "refused_by_name"
+    }
+  ],
+  "B3_cli_thresholds": [
+    {
+      "value": "nan",
+      "exit": 3,
+      "last_line": "heatshift: refused: max_exposure_increase_pct must be a finite number >= 0, got nan (NaN/inf would silently disable this gate check)"
+    },
+    {
+      "value": "inf",
+      "exit": 3,
+      "last_line": "heatshift: refused: max_exposure_increase_pct must be a finite number >= 0, got inf (NaN/inf would silently disable this gate check)"
+    }
+  ],
+  "B4_zero_baseline_exposure": {
+    "passed": false,
+    "violations": [
+      "heat exposure 0.0->114.0 degree-min (increase from a zero baseline; a percentage threshold cannot license new exposure)"
+    ],
+    "exposure": [
+      0.0,
+      114.0
+    ],
+    "peak_c": [
+      24.9,
+      25.4
+    ]
+  },
+  "B5_controls": {
+    "identical_mild_passes": true,
+    "ramp_strengthening_day5_to_day1_passes": true,
+    "shipped_identical_passes": true,
+    "shipped_regressed_passes": false,
+    "shipped_regressed_violations": [
+      "protective change: bound weakened upper90->mean (planning against a lower WBGT estimate)",
+      "protective change: workload lightened moderate->light",
+      "protective change: jurisdiction weakened qatar->generic",
+      "heat exposure 443.4->1548.5 degree-min (+249.2% > 2.0%)"
+    ],
+    "deliberate_finite_loosening_passes": true
+  },
+  "bars": {
+    "B1": true,
+    "B2": true,
+    "B3": true,
+    "B4": true,
+    "B5": true
+  }
+}
