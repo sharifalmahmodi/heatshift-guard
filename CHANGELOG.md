@@ -4,6 +4,39 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
+## [0.7.0] - 2026-12-29
+### Fixed
+- Gate contract: the 0.6.0 CI gate validated scenario params but not
+  its own. Measured live on 0.6.0 (`scripts/gate_contract_benchmark.py`,
+  bars pre-registered in the script): on a mild constant-WBGT day
+  (upper90 24.4 °C, exposure 0 both sides) advancing `acclim_day` 1->5
+  raised planned work 132->615 min and flipping `new_worker`
+  true->false raised it 132->330 min, and the gate **passed** both —
+  only outright ramp removal (day->none) was named. NaN/inf gate
+  thresholds were silently accepted (disabling the quantitative
+  checks; CLI `--max-exposure-increase-pct nan` parsed fine), string
+  thresholds crashed unnamed, `allow_protective_change="false"` was
+  truthy, and a heat-exposure increase from a zero baseline
+  (0->114.0 degree-min, peak 24.9->25.4 °C) passed because the
+  relative check was skipped at baseline 0. Now: any effective
+  acclimatization-cap increase on the same calendar day fails by name
+  (`acclimatization ramp weakened (cap 20%->100%: ...)`), invalid
+  thresholds/flag are refused by field name (`InputContractError`,
+  CLI exit 3), and any exposure increase from a zero baseline fails.
+  Fixed path: ramp weakenings named 4/4, invalid values refused 18/18,
+  CLI nan/inf exit 3, zero-baseline case fails; controls unchanged
+  (identical and ramp-strengthening scenarios pass, shipped identical
+  pair passes, shipped regressed pair still fails).
+### Declared breaking / losses
+- Same-day ramp advances that previously passed the gate now fail it
+  unless `--allow-protective-change` is given explicitly; NaN/inf/
+  negative/string thresholds that were accepted (or crashed) now exit
+  3. Deliberately large *finite* thresholds plus explicit
+  `--allow-protective-change` still pass — that remains the operator's
+  declared choice, not a silent disarm. Headline metrics unchanged,
+  not re-run. Evidence: `docs/gate-contract.json`, rerun
+  `scripts/gate_contract_benchmark.py`.
+
 ## [0.6.0] - 2026-12-27
 ### Added
 - CI heat-safety gate: `heatshift gate --baseline --candidate` plans both

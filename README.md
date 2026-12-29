@@ -66,6 +66,36 @@ that trade-off is stated, not spun.
 ![Artifact contract: 26 corrupted-model mutations refused by name (0.4.0)](docs/screenshots/06-artifact-contract.png)
 ![Plan-parameter contract: 28 invalid schedule values refused by name (0.5.0)](docs/screenshots/07-plan-parameter.png)
 ![CI heat-safety gate: weakened bound/workload/jurisdiction fails by name (0.6.0)](docs/screenshots/08-ci-gate.png)
+![Gate contract: ramp weakenings named, NaN/inf thresholds refused, zero-baseline exposure fails (0.7.0; PIL rendering of real benchmark output)](docs/screenshots/09-gate-contract.png)
+
+## 0.7.0 — gate contract
+
+The 0.6.0 gate validated scenario params but not its own. Measured
+live on 0.6.0 with pre-registered bars
+(`scripts/gate_contract_benchmark.py`): on a mild constant-WBGT day
+(upper90 24.4 °C, heat exposure 0 on both sides, so the quantitative
+checks are blind) advancing `acclim_day` 1->5 raised planned work
+**132->615 minutes** and flipping `new_worker` true->false raised it
+132->330 — and the gate **passed** both, because only outright ramp
+removal was named. NaN/inf thresholds were silently accepted
+(`--max-exposure-increase-pct nan` parses and disables the check),
+string thresholds crashed unnamed, `allow_protective_change="false"`
+was truthy, and an exposure increase from a zero baseline
+(0->114.0 degree-min, peak 24.9->25.4 °C) passed. 0.7.0 names any
+effective acclimatization-cap increase on the same calendar day
+(`acclimatization ramp weakened (cap 20%->100%: ...)`), refuses
+invalid thresholds/flag by field name (CLI exit 3), and fails any
+exposure increase from a zero baseline. After: ramp weakenings named
+4/4, invalid values refused 18/18, CLI nan/inf exit 3, zero-baseline
+case fails; controls unchanged (identical and ramp-strengthening
+scenarios pass, shipped pair outcomes unchanged). Declared loss:
+same-day ramp advances now fail the gate unless
+`--allow-protective-change` is explicit, and deliberately large
+*finite* thresholds remain the operator's choice. Headline metrics
+unchanged, not re-run. Evidence:
+[`docs/gate-contract.json`](docs/gate-contract.json), rerun
+`scripts/gate_contract_benchmark.py`. Screenshot above is a PIL
+rendering of that benchmark's real output.
 
 ## 0.6.0 — CI heat-safety gate
 
