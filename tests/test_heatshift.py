@@ -347,5 +347,88 @@ class TestGate(unittest.TestCase):
                             for v in result["violations"]))
 
 
+class DuplicateKeyContract(unittest.TestCase):
+    """0.8.0: duplicate keys/columns and NaN/Infinity JSON tokens are
+    refused by name at every input door (measured on 0.7.0 in
+    scripts/duplicate_key_benchmark.py)."""
+
+    def _write(self, name, text):
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=name)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        self.addCleanup(os.unlink, path)
+        return path
+
+    def test_csv_duplicate_columns_refused_by_name(self):
+        from heatshift.cli import _hours_from_csv, main
+        # Calm second temp_c column must not erase the 48 C first one.
+        path = self._write("dup.csv", "hour,temp_c,rh_pct,temp_c\n"
+                           + "".join(f"{h},48,60,25\n" for h in range(24)))
+        with self.assertRaisesRegex(ValueError, "duplicate column.*temp_c"):
+            _hours_from_csv(path, 25.28)
+        self.assertEqual(main(["plan", path, "--lat", "25.28"]), 3)
+        self.assertEqual(main(["audit", path, "--lat", "25.28"]), 3)
+        # Control: one extra unknown column is still accepted.
+        ok = self._write("ok.csv", "hour,temp_c,rh_pct,note\n"
+                         + "".join(f"{h},48,60,site-a\n" for h in range(24)))
+        hours, _ = _hours_from_csv(ok, 25.28)
+        self.assertEqual(hours[13]["wbgt_upper90_c"], 43.55)
+
+    def test_gate_scenario_duplicate_keys_refused_by_name(self):
+        from heatshift.gate import load_scenario
+        from heatshift.optimizer import InputContractError
+        rows = ",".join(
+            '{"hour": %d, "wbgt_mean_c": 24.0, "wbgt_upper80_c": 24.2, '
+            '"wbgt_upper90_c": 38.0, "wbgt_upper90_c": 24.4}' % h
+            for h in range(24))
+        path = self._write("dup.json",
+                           '{"hours": [%s], "params": {}}' % rows)
+        with self.assertRaisesRegex(InputContractError,
+                                    "duplicate key 'wbgt_upper90_c'"):
+            load_scenario(path)
+        # Identical-value duplicates are refused too.
+        same = self._write("same.json", '{"hours": [{"hour": 13, '
+                           '"hour": 13, "wbgt_upper90_c": 24.4}], '
+                           '"params": {}}')
+        with self.assertRaisesRegex(InputContractError,
+                                    "duplicate key 'hour'"):
+            load_scenario(same)
+
+    def test_model_duplicate_keys_refused_by_name(self):
+        from heatshift.model import ModelContractError
+        model_path = os.path.join(os.path.dirname(__file__), "..", "src",
+                                  "heatshift", "data", "model.json")
+        with open(model_path, encoding="utf-8") as fh:
+            text = fh.read()
+        dup = self._write("model.json",
+                          '{"sha256": "%s", %s' % ("0" * 64,
+                                                   text.lstrip()[1:]))
+        with self.assertRaisesRegex(ModelContractError,
+                                    "duplicate key 'sha256'"):
+            load_model(dup)
+        # Control: the shipped artifact loads via the explicit path.
+        self.assertTrue(load_model(model_path)["sha256"]
+                        .startswith("a66310242ed22549"))
+
+    def test_nonstandard_json_constants_refused_by_name(self):
+        from heatshift.gate import load_scenario
+        from heatshift.optimizer import InputContractError
+        path = self._write("nan.json",
+                           '{"hours": [{"hour": 13, "wbgt_mean_c": NaN, '
+                           '"wbgt_upper80_c": 24.2, '
+                           '"wbgt_upper90_c": 24.4}], "params": {}}')
+        with self.assertRaisesRegex(InputContractError,
+                                    "non-standard JSON constant 'NaN'"):
+            load_scenario(path)
+        inf = self._write("inf.json",
+                          '{"hours": [{"hour": 13, '
+                          '"wbgt_upper90_c": 24.4}], "params": '
+                          '{"earliest_start": Infinity}}')
+        with self.assertRaisesRegex(InputContractError,
+                                    "non-standard JSON constant 'Infinity'"):
+            load_scenario(inf)
+
+
 if __name__ == "__main__":
     unittest.main()
