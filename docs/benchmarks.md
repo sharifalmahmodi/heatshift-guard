@@ -28,6 +28,21 @@ Policy backtest: 960 held-out-city days, Jun–Sep 2024–2025, moderate
 workload, Qatar rules — optimizer 19.7 violation-min/day at 342 work-min
 vs fixed 06:00–14:00 at 284.3 and fixed midday-ban split at 144.6.
 
+## Contract benchmarks (input-integrity slices)
+
+Each depth slice ships a rerunnable benchmark with pre-registered bars
+and a committed JSON result: `scripts/conformal_benchmark.py`,
+`hour_identity_benchmark.py`, `artifact_integrity_benchmark.py`,
+`plan_parameter_benchmark.py`, `ci_gate_benchmark.py`,
+`gate_contract_benchmark.py`, and (0.8.0)
+`duplicate_key_benchmark.py` -> `docs/duplicate-key.json`: duplicate
+CSV columns / JSON keys and `NaN`/`Infinity` tokens refused by name at
+the CSV, gate-scenario and model-artifact doors (measured on 0.7.0:
+duplicate `temp_c` column erased a 48 °C day to a calm 25 °C plan,
+615 work minutes, audit exit 0; after: refused 6/6 + 5/5 + 4/4 + 4/4,
+controls byte-identical). Headline metrics above were not re-run for
+0.8.0.
+
 ## Honest limits
 
 - Reference WBGT is a physics estimate (Stull wet-bulb + Dimiceli–Piltz

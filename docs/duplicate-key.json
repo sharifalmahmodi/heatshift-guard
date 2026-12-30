@@ -1,0 +1,116 @@
+{
+  "B1_csv_duplicate_columns": {
+    "cases": [
+      {
+        "column": "temp_c",
+        "outcome": "refused_by_name"
+      },
+      {
+        "column": "rh_pct",
+        "outcome": "refused_by_name"
+      },
+      {
+        "column": "hour",
+        "outcome": "refused_by_name"
+      },
+      {
+        "column": "time",
+        "outcome": "refused_by_name"
+      },
+      {
+        "column": "wind_ms",
+        "outcome": "refused_by_name"
+      },
+      {
+        "column": "note",
+        "outcome": "refused_by_name"
+      }
+    ],
+    "hot_control_hour13_upper90_c": 43.55,
+    "cli_plan_exit": 3,
+    "cli_plan_last_line": "heatshift: refused: CSV duplicate column(s) ['temp_c']: each column may appear once; a repeated column would silently overwrite the earlier readings",
+    "cli_audit_exit": 3
+  },
+  "B2_gate_duplicate_keys": {
+    "cases": [
+      {
+        "key": "bound",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "params",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "hours",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "wbgt_upper90_c",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "hour",
+        "outcome": "refused_by_name"
+      }
+    ],
+    "cli_gate_exit": 3,
+    "cli_gate_last_line": "heatshift: refused: scenario /tmp/heatshift-dupkey/gate_dup_bound.json: duplicate key 'bound'; duplicates are refused, never silently overwritten (last-wins would hide the first value from every check)"
+  },
+  "B3_model_duplicate_keys": {
+    "door": "load_model(path)",
+    "cases": [
+      {
+        "key": "sha256",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "trained_on",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "reference",
+        "outcome": "refused_by_name"
+      },
+      {
+        "key": "coef",
+        "outcome": "refused_by_name"
+      }
+    ]
+  },
+  "B4_nonstandard_constants": [
+    {
+      "case": "NaN wbgt_mean_c (bound upper90)",
+      "outcome": "refused_naming_constant"
+    },
+    {
+      "case": "Infinity earliest_start",
+      "outcome": "refused_naming_constant"
+    },
+    {
+      "case": "-Infinity acclim_day",
+      "outcome": "refused_naming_constant"
+    },
+    {
+      "case": "NaN model coef token",
+      "outcome": "refused_naming_constant"
+    }
+  ],
+  "B5_controls": {
+    "aden_plan_line": "HeatShift plan site 2025-07-28: 04:00-22:00 span, 405 work min, peak WBGT eff upper 31.44C, water 6.75L/worker, stop hours [17]",
+    "doha_plan_line": "HeatShift plan site 2025-07-30: 04:00-22:00 span, 255 work min, peak WBGT eff upper 32.2C, water 4.25L/worker, stop hours [16, 17, 18, 19]",
+    "shipped_identical_passes": true,
+    "shipped_regressed_passes": false,
+    "shipped_regressed_violations": 4,
+    "estimate_upper90_c": 32.5,
+    "extra_unknown_column_hour13_upper90_c": 43.55,
+    "model_sha256_prefix": "a66310242ed22549"
+  },
+  "bars": {
+    "B1": true,
+    "B2": true,
+    "B3": true,
+    "B4": true,
+    "B5": true
+  }
+}
