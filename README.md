@@ -67,6 +67,38 @@ that trade-off is stated, not spun.
 ![Plan-parameter contract: 28 invalid schedule values refused by name (0.5.0)](docs/screenshots/07-plan-parameter.png)
 ![CI heat-safety gate: weakened bound/workload/jurisdiction fails by name (0.6.0)](docs/screenshots/08-ci-gate.png)
 ![Gate contract: ramp weakenings named, NaN/inf thresholds refused, zero-baseline exposure fails (0.7.0; PIL rendering of real benchmark output)](docs/screenshots/09-gate-contract.png)
+![Duplicate-key contract: duplicate CSV columns and JSON keys refused by name at every input door (0.8.0; PIL rendering of real benchmark output)](docs/screenshots/10-duplicate-key.png)
+
+## 0.8.0 — duplicate-key contract
+
+Every input door was last-wins on duplicates. Measured live on 0.7.0
+with pre-registered bars (`scripts/duplicate_key_benchmark.py`): a CSV
+whose first `temp_c` column read 48 °C / 60% RH all day and whose second
+read 25 °C planned as the calm day — hour-13 upper-90 **23.71 °C instead
+of 43.55 °C**, 615 work minutes, `audit` exit 0 — because
+`csv.DictReader` silently overwrites earlier columns (duplicate columns
+accepted 6/6). Gate scenario JSON duplicate keys were accepted 5/5: an
+hour row carrying `wbgt_upper90_c` 38.0 then 24.4 loaded as 24.4 and
+passed both sides at 615 work minutes. Model artifact duplicate keys
+were accepted 4/4: a zeroed first `sha256` key was overwritten by the
+second, so the file on disk was not the artifact that was validated.
+And `NaN` in a non-selected bound field was accepted and gate-passed.
+0.8.0 refuses duplicate CSV columns by column name and parses
+scenario/model JSON strictly (`heatshift.strictjson.loads_json_strict`):
+duplicate keys at any depth and `NaN`/`Infinity`/`-Infinity` tokens
+refused by name, CLI exit 3; `load_model()` gains an optional explicit
+path for audits. After: CSV duplicates refused 6/6 (plan/audit exit 3),
+gate duplicates 5/5 (CLI gate exit 3), model duplicates 4/4, constants
+4/4; controls unchanged (shipped Aden/Doha plan lines byte-identical,
+shipped gate pair outcomes unchanged, estimate control identical, one
+extra unknown CSV column still accepted). Declared residuals:
+identical-value duplicates are refused too; near-duplicate names
+differing only by case/whitespace remain distinct; rows with more
+fields than the header are still tolerated with extras ignored;
+dict-based APIs unchanged. Headline metrics unchanged, not re-run.
+Evidence: [`docs/duplicate-key.json`](docs/duplicate-key.json), rerun
+`scripts/duplicate_key_benchmark.py`. Screenshot above is a PIL
+rendering of that benchmark's real output.
 
 ## 0.7.0 — gate contract
 

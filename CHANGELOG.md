@@ -4,6 +4,43 @@ All notable changes to HeatShift Guard. Format follows Keep a Changelog;
 versioning is semantic. Dates are real release dates — history is never
 backdated.
 
+## [0.8.0] - 2026-12-30
+### Fixed
+- Duplicate-key contract: every input door was last-wins on duplicates.
+  Measured live on 0.7.0 (`scripts/duplicate_key_benchmark.py`, bars
+  pre-registered in the script): a CSV whose first `temp_c` column read
+  48 °C / 60% RH all day and whose second read 25 °C planned as the
+  calm day (hour-13 upper-90 23.71 °C instead of 43.55 °C, 615 work
+  minutes, `audit` exit 0) because `csv.DictReader` overwrites earlier
+  columns; duplicate columns accepted 6/6. Gate scenario JSON duplicate
+  keys accepted 5/5 — an hour row carrying `wbgt_upper90_c` 38.0 then
+  24.4 loaded as 24.4 and passed both sides at 615 work minutes.
+  Model artifact duplicate keys accepted 4/4 — a zeroed first `sha256`
+  key was overwritten by the second, so the file on disk was not the
+  artifact that was validated. Non-standard JSON constants: `NaN` in a
+  non-selected bound field was accepted and gate-passed. Now: duplicate
+  CSV columns are refused by column name, and scenario/model JSON is
+  parsed strictly (`heatshift.strictjson.loads_json_strict`) refusing
+  duplicate keys at any depth and `NaN`/`Infinity`/`-Infinity` tokens
+  by name; CLI exit 3. `load_model()` gains an optional explicit path
+  (fresh load, never cached) so audits can exercise the real door.
+  Fixed path: CSV duplicates refused 6/6 (plan/audit exit 3), gate
+  duplicates 5/5 (CLI gate exit 3), model duplicates 4/4, constants
+  4/4; controls unchanged (shipped Aden/Doha plan lines byte-identical,
+  shipped gate pair outcomes unchanged, estimate control identical, one
+  extra unknown CSV column still accepted).
+### Declared breaking / losses
+- Files with duplicate columns/keys that previously loaded silently —
+  including identical-value duplicates — now refuse by name; remove the
+  repeated column/key. Near-duplicate names differing only by case or
+  surrounding whitespace are still distinct columns/keys (exact-name
+  lookup only), and rows carrying more fields than the header are still
+  tolerated with the extras ignored — both declared residuals, not
+  silently fixed. Dict-based APIs (`validate_model`, `compare_scenarios`,
+  `plan_day`) are unchanged: a dict cannot carry duplicates. Headline
+  metrics unchanged, not re-run. Evidence: `docs/duplicate-key.json`,
+  rerun `scripts/duplicate_key_benchmark.py`.
+
 ## [0.7.0] - 2026-12-29
 ### Fixed
 - Gate contract: the 0.6.0 CI gate validated scenario params but not
