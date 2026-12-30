@@ -23,6 +23,7 @@ import os
 
 from .features import FEATURE_NAMES, WIND_FEATURES, base_features, expand, wind_features
 from .physics import simplified_wbgt_abm, wet_bulb_stull
+from .strictjson import loads_json_strict
 
 _MODEL = None
 
@@ -150,12 +151,27 @@ def validate_model(model):
     return model
 
 
-def load_model():
+def load_model(path=None):
+    """Load and validate the model artifact.
+
+    Default: the packaged data/model.json, cached. An explicit path
+    loads that file fresh (never cached) so audits/tests can exercise
+    the real door. Parsing is strict (0.8.0): duplicate keys and
+    NaN/Infinity tokens are refused by name -- before, a zeroed first
+    'sha256' key was silently overwritten by the second and the file
+    on disk was not the artifact that was validated.
+    """
     global _MODEL
+    if path is not None:
+        with open(path, encoding="utf-8") as fh:
+            try:
+                data = loads_json_strict(fh.read(), what="model artifact")
+            except ValueError as exc:
+                raise ModelContractError(str(exc)) from None
+        return validate_model(data)
     if _MODEL is None:
         path = os.path.join(os.path.dirname(__file__), "data", "model.json")
-        with open(path, encoding="utf-8") as fh:
-            _MODEL = validate_model(json.load(fh))
+        _MODEL = load_model(path)
     return _MODEL
 
 

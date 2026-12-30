@@ -31,11 +31,24 @@ def _hours_from_csv(path, lat):
     """Parse one day of hourly readings. Identity is strict (0.3.0):
     duplicate hours, multi-date files, sub-hourly timestamps and
     fractional hours are refused by name — never silently collapsed,
-    because a cooler duplicate could erase a dangerous hour."""
+    because a cooler duplicate could erase a dangerous hour. Header
+    identity is strict too (0.8.0): duplicate columns are refused by
+    name, because DictReader is last-wins and a calm second temp_c
+    column silently overwrote a 48 C first column in 0.7.0."""
     hours, meta_date, seen = [], None, set()
     with open(path, newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         fields = reader.fieldnames or []
+        seen_cols, dup_cols = set(), []
+        for col in fields:
+            if col in seen_cols and col not in dup_cols:
+                dup_cols.append(col)
+            seen_cols.add(col)
+        if dup_cols:
+            raise ValueError(
+                f"CSV duplicate column(s) {dup_cols}: each column may "
+                "appear once; a repeated column would silently "
+                "overwrite the earlier readings")
         for col in ("temp_c", "rh_pct"):
             if col not in fields:
                 raise ValueError(f"CSV missing required column {col!r}")

@@ -26,6 +26,7 @@ import math
 
 from .optimizer import InputContractError, plan_day
 from .policy import CLOTHING, acclimatization_cap
+from .strictjson import loads_json_strict
 
 _PARAM_KEYS = {"workload", "acclimatized", "clothing", "jurisdiction",
                "span_hours", "acclim_day", "new_worker", "month", "day",
@@ -45,11 +46,15 @@ _JURISDICTION_RANK = {"generic": 0, "uae": 1, "saudi": 1, "qatar": 2}
 def load_scenario(path):
     try:
         with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+            # Strict parse (0.8.0): duplicate keys / NaN/Infinity tokens
+            # refused by name instead of silently last-wins.
+            data = loads_json_strict(fh.read(), what=f"scenario {path}")
     except FileNotFoundError:
         raise InputContractError(f"scenario file not found: {path}") from None
     except json.JSONDecodeError as exc:
         raise InputContractError(f"scenario {path}: invalid JSON ({exc})") from None
+    except ValueError as exc:
+        raise InputContractError(str(exc)) from None
     if not isinstance(data, dict) or set(data) - {"hours", "params"}:
         raise InputContractError(
             f"scenario {path}: expected object with only 'hours' and 'params'")
